@@ -1,3 +1,4 @@
+import { evolutionNav, renderSystem } from './evolution.js';
 import { renderAcceptance } from './acceptance.js';
 import { renderMaintenance } from './maintenance.js';
 import { ruleModules } from './rule-modules.js';
@@ -58,7 +59,7 @@ function openDropdown(control, position) {
 }
 
 const S = {session:null,data:null,projectId:'',view:'rules',file:'',proposal:'',raw:false,skillRaw:false,proposalFilter:'all',changeView:'list',changeQuery:'',logMode:'journal',month:'',noteStatus:'all',searchKind:'all',lastProject:'',message:null};
-const maintenanceDefaults = {maintenanceView:'baseline',maintenanceSelection:'',maintenanceFormat:'read',month:'',noteStatus:'all',maintenanceCategory:'',maintenanceQuery:'',maintenanceSort:'newest'};
+const maintenanceDefaults = {maintenanceView:'list',maintenanceSelection:'',maintenanceFormat:'read',month:'',noteStatus:'all',maintenanceCategory:'',maintenanceQuery:'',maintenanceSort:'newest'};
 Object.assign(S,maintenanceDefaults);
 Object.assign(S,{acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''});
 let lastMaintenanceFocus; let focusMaintenanceAfterRender=false; let maintenanceOriginScroll; let maintenanceAnchor=''; let maintenanceDrawerScroll;
@@ -101,17 +102,17 @@ function toast(message,error = false) {
 }
 function route(view, options = {}) {
   if (options.projectId && options.projectId !== S.projectId) Object.assign(S,maintenanceDefaults,{changeQuery:'',changeView:'list',proposalFilter:'all',proposal:''});
-  if ((options.projectId ?? S.projectId) === 'global' && ['journal','architecture','acceptance'].includes(view)) { view='rules'; options={...options,maintenanceSelection:''}; }
+  if ((options.projectId ?? S.projectId) === 'global' && ['journal','architecture','acceptance','system'].includes(view)) { view='rules'; options={...options,maintenanceSelection:''}; }
   Object.assign(S,options,{view});
   if(options.projectId && options.projectId!==S.lastProject)Object.assign(S,{acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''},options);
   if (options.file) revealFile(options.file);
-  const hash = new URLSearchParams({project:S.projectId,view,file:S.file,proposal:S.proposal,...Object.fromEntries(['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence'].map(key=>[key,S[key]])),...(view==='proposals' ? {changeView:S.changeView,changeQuery:S.changeQuery,proposalFilter:S.proposalFilter} : {}),...(view === 'journal' ? Object.fromEntries(Object.keys(maintenanceDefaults).map(key=>[key,S[key]])) : {})}).toString();
+  const hash = new URLSearchParams({project:S.projectId,view,file:S.file,proposal:S.proposal,...Object.fromEntries(['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'].map(key=>[key,S[key]??''])),...(view==='proposals' ? {changeView:S.changeView,changeQuery:S.changeQuery,proposalFilter:S.proposalFilter} : {}),...(view === 'journal' ? Object.fromEntries(Object.keys(maintenanceDefaults).map(key=>[key,S[key]])) : {})}).toString();
   if (location.hash.slice(1) === hash) load(); else location.hash = hash;
 }
 function readRoute() {
   const previous = S.projectId+'|'+S.file;
   const values = new URLSearchParams(location.hash.slice(1));
-  for(const key of ['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence'])S[key]=values.get(key)??'';
+  for(const key of ['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'])S[key]=values.get(key)??'';
   for (const [field,key] of [['projectId','project'],['view','view'],['file','file'],['proposal','proposal']]) if (values.has(key)) S[field] = values.get(key);
   for (const key of ['changeView','changeQuery','proposalFilter']) if (values.has(key)) S[key]=values.get(key);
   if (!['timeline','list'].includes(S.changeView)) S.changeView='list';
@@ -120,8 +121,8 @@ function readRoute() {
   for (const [key,value] of Object.entries(maintenanceDefaults)) S[key] = values.has(key) ? values.get(key) : value;
   if(S.maintenanceSelection==='history:all')S.maintenanceSelection='';
   if (!['baseline','timeline','pitfalls','list'].includes(S.maintenanceView)) S.maintenanceView='baseline';
-  if (!['rules','proposals','journal','connect','architecture','acceptance'].includes(S.view)) S.view = 'rules';
-  if (S.projectId === 'global' && ['journal','architecture','acceptance'].includes(S.view)) {
+  if (!['rules','proposals','journal','connect','architecture','acceptance','system'].includes(S.view)) S.view = 'rules';
+  if (S.projectId === 'global' && ['journal','architecture','acceptance','system'].includes(S.view)) {
     S.view='rules'; Object.assign(S,maintenanceDefaults);
     values.set('view','rules'); for (const key of Object.keys(maintenanceDefaults)) values.delete(key);
     history.replaceState(null,'','#'+values.toString());
@@ -139,8 +140,9 @@ function keepSelectedFileVisible() {
   else if (item.bottom > bounds.bottom) tree.scrollTop += item.bottom - bounds.bottom;
 }
 function updateMaintenanceLayout() {
-  const modal = (S.view==='journal' && !!S.maintenanceSelection || S.view==='proposals' && !!S.proposal || S.view==='acceptance' && !!S.acceptancePanel) && !!document.querySelector('.maintenance-detail');
-  document.querySelectorAll('.sidebar,.header,.maintenance-nav,.maintenance-filters,.maintenance-content,.change-controls,.change-stream,.demo-bar,.maintenance-warnings,.acceptance-workspace').forEach(node=>node.inert=modal);
+  const inlineDecision=!!document.querySelector('.evolution-decisions')&&innerWidth>1000;
+  const modal = !inlineDecision && (S.view==='journal' && !!S.maintenanceSelection || S.view==='proposals' && !!S.proposal || S.view==='acceptance' && !!S.acceptancePanel) && !!document.querySelector('.maintenance-detail');
+  document.querySelectorAll('.sidebar,.header,.maintenance-nav,.maintenance-filters,.maintenance-content,.change-controls,.change-stream,.demo-bar,.maintenance-warnings,.evolution-nav,.decision-list-rail,.decision-page-heading,.inline-decision-workspace>.evolution-inspector,.acceptance-workspace').forEach(node=>node.inert=modal);
   const detail=document.querySelector('.maintenance-detail');
   if (detail) { if (modal) { detail.setAttribute('role','dialog'); detail.setAttribute('aria-modal','true'); } else { detail.removeAttribute('role'); detail.removeAttribute('aria-modal'); } }
   document.body.classList.toggle('maintenance-drawer-open',modal);
@@ -149,11 +151,17 @@ window.addEventListener('resize',updateMaintenanceLayout);
 function shell(content) {
   const project = activeProject();
   const projectButtons = S.data.projects.map(p => `<button class="project-button ${S.projectId === p.id ? 'active' : ''}" data-action="project" data-id="${esc(p.id)}">${icon('folder')}<span>${esc(p.name)}</span>${pending(p.id).length ? `<span class="pill pending">${pending(p.id).length}</span>` : ''}</button>`).join('');
-  const tabs = (S.projectId === 'global' ? [['rules','全局约束'],['proposals','变更记录']] : [['rules','约束'],['proposals','变更记录'],['acceptance','验收'],['journal','维护记录'],['architecture','架构']]).map(([id,label]) => `<button class="tab ${S.view === id ? 'active' : ''}" data-action="tab" data-view="${id}" aria-current="${S.view === id ? 'page' : 'false'}">${label}${id === 'proposals' && pending().length ? `<span class="count">${pending().length}</span>` : ''}</button>`).join('');
+  const tabs = (S.projectId === 'global' ? [['rules','全局约束'],['proposals','变更记录']] : [['rules','约束'],['proposals','变更记录'],['acceptance','项目演进'],['architecture','架构']]).map(([id,label]) => `<button class="tab ${(S.view === id || id==='acceptance' && ['journal','system'].includes(S.view)) ? 'active' : ''}" data-action="tab" data-view="${id}" aria-current="${S.view === id ? 'page' : 'false'}">${label}${id === 'proposals' && pending().length ? `<span class="count">${pending().length}</span>` : ''}</button>`).join('');
   $('#app').innerHTML = `<aside class="sidebar"><div class="brand"><span class="brand-mark"><img src="/assets/kurisu-avatar.png" width="44" height="44" alt="Q 版红莉栖" decoding="async"></span><span class="brand-name"><strong><span>agent-</span>workbench</strong><small>你的 Agent 工作台</small></span></div><div class="project-label">项目 <span>${S.data.projects.length}</span></div><div class="projects">${projectButtons || '<p class="muted small">尚未登记项目</p>'}</div>${button(icon('plus')+' 登记项目','register','','register')}<div class="sidebar-bottom"><button class="project-button ${S.projectId === 'global' ? 'active':''}" data-action="global">${icon('gear-six')}<span>全局偏好</span></button><button class="project-button ${S.view === 'connect' ? 'active':''}" data-action="connect">${icon('plugs')}<span>Skill 接入</span></button><button class="project-button" data-action="local">${icon('folder-open')}<span>本地文件</span></button></div><div class="local-note">LOCAL · FILES FIRST · v0.1</div>${dropdown('project-switcher','切换项目',[...S.data.projects.map(p => ({value:p.id,label:p.name})),{value:'__global',label:'全局偏好'},{value:'__connect',label:'Skill 接入'},{value:'__register',label:'登记项目…'}],S.view === 'connect' ? '__connect' : S.projectId === 'global' ? '__global' : S.projectId,'mobile-project')}</aside><main class="app-main"><header class="header"><div class="header-top"><h1 title="${esc(project?.root ?? '')}">${esc(project?.name ?? '我的项目')}</h1><span class="root-path" title="${esc(project?.root)}">${esc(project?.root ?? '登记项目后开始使用')}</span><nav class="tabs" aria-label="项目页面">${tabs}</nav><div class="header-context" role="group" aria-label="当前页面操作"></div><button class="btn header-search" data-action="search" aria-label="搜索文档与提案" ${!project ? 'disabled':''}>${icon('magnifying-glass')}<span class="search-text">搜索文档与提案</span><span class="key">/</span></button>${button(icon('gear-six'),'settings','aria-label="文档来源设置" title="文档来源设置"','icon')}</div></header>${S.session.demo ? '<div class="demo-bar">演示工作区 · 数据隔离</div>':''}${S.data.warnings?.length ? `<div class="page">${S.data.warnings.map(w => `<p class="notice warning">${esc(w)}</p>`).join('')}</div>` : ''}${S.message ? `<div class="page"><div class="notice ${esc(S.message.type ?? 'success')}">${esc(S.message.text)}</div></div>`:''}${content}</main>`;
-  const toolbar = document.querySelector('.app-main > .page .proposal-toolbar, .app-main > .page .maintenance-nav');
+  const toolbar = document.querySelector('.app-main > .page .proposal-toolbar');
   if (toolbar) {
     document.querySelector('.header-context').append(toolbar);
+    document.querySelector('.header').classList.add('has-context');
+  }
+  const evolution = document.querySelector('.app-main > .evolution-nav');
+  if (evolution) {
+    document.querySelector('.header-context').append(evolution);
+    document.querySelector('.app-main').classList.add('compact-evolution');
     document.querySelector('.header').classList.add('has-context');
   }
   keepSelectedFileVisible();
@@ -189,6 +197,7 @@ async function load() {
     if (!S.projectId && S.view !== 'connect') content = welcome();
     else if (S.view === 'connect') content = await connection(sequence);
     else if(S.view==='acceptance'){const data=await api(`/api/projects/${S.projectId}/acceptance`);S.acceptanceData=data;content=renderAcceptance(data,S,{esc,icon,button,markdown,dropdown,empty});}
+    else if(S.view==='system'){content=renderSystem(await api(`/api/projects/${S.projectId}/evolution`),S,{esc,button,markdown,icon});}
     else if (S.view === 'architecture') content = await architecture.render(S.projectId);
     else if (['rules','proposals','journal'].includes(S.view)) {
       const catalog = await api(`/api/projects/${S.projectId}`); if (sequence !== renderSequence) return; S.catalog = catalog;
@@ -197,6 +206,7 @@ async function load() {
       if (S.view === 'journal') content = await journal(sequence);
     }
     if (sequence !== renderSequence) return;
+    if(['acceptance','journal','system'].includes(S.view))content=evolutionNav(S,{button})+content;
     shell(content);
     renderedRoute=location.hash;
     const position=readingPositions.get(renderedRoute);
@@ -466,6 +476,8 @@ async function action(target) {
     const id = target.closest('.custom-select').id; const value = target.dataset.value;
     closeDropdowns(true);
     if (id.startsWith('architecture-')) return architecture.choose(id,value);
+    if(id==='acceptance-role')return route('acceptance',{acceptanceRole:value});
+    if(id==='acceptance-device')return route('acceptance',{acceptanceDevice:value});
     if(id==='acceptance-status'){focusSelectAfterRender=id;return route('acceptance',{acceptanceStatus:value});}
     if (id === 'constraint-template') return modules.selectTemplate(value);
     if (id.startsWith('constraint-config-')) return modules.selectConfiguration(id.slice('constraint-config-'.length),value);
@@ -481,10 +493,15 @@ async function action(target) {
     return route('rules',{projectId:value,file:''});
   }
   if (name === 'close') return closeDialog();
-  if(name==='acceptance-go')return route('acceptance',{acceptanceId:target.dataset.id,acceptancePanel:'',acceptanceEvidence:''});
+  if(name==='report-fullscreen')return document.querySelector('.evolution-report')?.requestFullscreen();
+  if(name==='system-document')return route('system',{systemFile:target.dataset.file});
+  if(name==='acceptance-tab')return route('acceptance',{acceptanceTab:target.dataset.tab});
+  if(name==='acceptance-report-view')return route('acceptance',{acceptanceTab:'report',acceptanceReportView:target.dataset.mode});
+  if(name==='acceptance-run')return route('acceptance',{acceptanceRun:target.dataset.run});
+  if(name==='acceptance-go')return route('acceptance',{acceptanceId:target.dataset.id,acceptanceTab:target.dataset.tab??'design',acceptancePanel:'',acceptanceEvidence:''});
   if(name==='acceptance-back')return route('acceptance',{acceptanceId:'',acceptancePanel:'',acceptanceEvidence:''});
   if(name==='acceptance-decision')return route('journal',{maintenanceView:'list',maintenanceSelection:'note:'+target.dataset.file});
-  if(name==='acceptance-panel'){if(!S.acceptancePanel)acceptanceReturnFocus={panel:target.dataset.panel,file:target.dataset.file??''};return route('acceptance',{acceptancePanel:target.dataset.panel,acceptanceEvidence:target.dataset.file??''});}
+  if(name==='acceptance-panel'){if(!S.acceptancePanel)acceptanceReturnFocus={panel:target.dataset.panel,file:target.dataset.file??''};return route('acceptance',{acceptancePanel:target.dataset.panel,acceptanceEvidence:target.dataset.file??'',...(target.dataset.run?{acceptanceRun:target.dataset.run}:{})});}
   if (name === 'refresh') { S.message = null; return load(); }
   if (name === 'register') return registerProject();
   if (name === 'edit-constraints') return modules.open(sourceId());
@@ -592,6 +609,6 @@ document.addEventListener('submit',event=>{if(event.target.id!=='acceptance-sear
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&S.view==='acceptance'&&S.acceptancePanel){event.preventDefault();route('acceptance',{acceptancePanel:'',acceptanceEvidence:''});}});
 window.addEventListener('hashchange',load);
 window.addEventListener('resize',keepSelectedFileVisible);
-window.addEventListener('focus',() => { if (S.session && !$('#dialog').open) load(); });
+window.addEventListener('focus',() => { if(document.activeElement?.tagName==='IFRAME'||S.view==='acceptance'&&S.acceptanceTab==='report')return; if (S.session && !$('#dialog').open) load(); });
 try { S.session = await api('/api/session'); await load(); }
 catch(error) { $('#app').innerHTML = `<div class="page"><h1>无法连接工作台</h1><p>${esc(error.message)}</p><p>启动本机服务后刷新页面。</p></div>`; }

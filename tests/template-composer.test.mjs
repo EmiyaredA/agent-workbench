@@ -104,7 +104,8 @@ test('scaffold source dispositions point to real portable rule or guide resource
   const xml=fs.readFileSync('docs/research/scaffold-rule-map.xml','utf8');assert.equal(XMLValidator.validate(xml),true);
   const value=new XMLParser({ignoreAttributes:false,attributeNamePrefix:''}).parse(xml)['scaffold-map'];
   const array=value=>value===undefined?[]:Array.isArray(value)?value:[value];const ids=new Set();let count=0;
-  assert.equal(value.source.length,9);
+  assert.equal(value.source.length,13);
+  for(const file of ['README.md','.claude/agents/developer.md','cmd/starter/desc/api-contract.md','cmd/starter/web/README.md'])assert.ok(value.source.some(s=>s.file===file));
   for(const source of value.source){assert.match(source.sha256,/^[a-f\d]{64}$/);for(const item of array(source.item)){
     assert.ok(!ids.has(item.id));ids.add(item.id);count++;
     assert.ok(item.status&&item.treatment&&item.excerpt);assert.match(item.fingerprint,/^[a-f\d]{16}$/);
@@ -113,4 +114,13 @@ test('scaffold source dispositions point to real portable rule or guide resource
   }}
   assert.ok(count>300);assert.equal(array(value['external-gaps'].gap).length,5);
   assert.ok(value['semantic-review'].includes('不能证明语义等价'));
+});
+
+test('new reference policies only compose with the corresponding real stack',()=>{
+ const go=composeDefault(defaults).files.map(f=>f.content).join('\n');
+ for(const value of ['501000','400001','UUID v4','MaxBytesReader','GroupView','类型别名','对外接口删除'])assert.ok(go.includes(value),value);
+ const python=changeConfiguration(defaultTemplate().configuration,defaults,'backendLanguage','python');
+ assert.ok(!composeDefault(python).files.map(f=>f.content).join('\n').includes('SuperMiddleware'));
+ const react=changeConfiguration(defaultTemplate().configuration,defaults,'frontendFramework','react');
+ assert.ok(!composeDefault(react).files.map(f=>f.content).join('\n').includes('参考 Vue 控制台布局'));
 });

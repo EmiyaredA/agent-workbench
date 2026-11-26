@@ -111,3 +111,13 @@ Skill 资源白名单提供维护记录指引及 `assets/maintenance/record.xml`
 - `GET /api/projects/:id/acceptance/evidence?id=<需求ID>&file=<项目相对路径>` 只读取该需求引用的证据或原型。最大 5 MB，路径遵守项目边界，HTML 在 sandbox CSP 下展示。
 
 写入通过 CLI `acceptance --action verify/write/append --input <XML>` 完成。verify 验证完整写入但不改项目文件；write 更新需求管理区，append 追加轮次。baseHash 与当前原文不一致返回冲突，相同 operationId 和相同输入重试幂等。格式见 Skill 验收参考。
+
+## 项目演进（2026-11-26）
+
+入口合并验收和维护记录，需求与交付、系统现状、决策与经验分别阅读原文件和关联来源。`GET /api/projects/:id/evolution` 提供当前系统文档与版本；`GET /api/projects/:id/acceptance/report/:requirement/:run/<项目相对文件路径>` 只读取该轮已留存清单内资源；`GET /api/projects/:id/acceptance/export?id=<需求ID>&run=<轮次ID>` 下载完整 gzip tar 包。HTML 允许沙箱内本地交互，不能访问看板接口或外网。原 evidence 查询仍兼容，新页面使用绑定轮次的资源地址。
+
+证据副本在 `.agent-workbench/evidence/<需求ID>/<轮次ID>-<摘要>/`，属于验证产物，不加入有效约束或 Agent 默认上下文。旧数据读取不自动迁移；缺失历史附件不会被当前文件替代。CLI 的 XML、报告和归档操作见仓库 Skill 的 acceptance 参考。
+
+### 完成条件检查
+
+acceptance 列表／详情返回 `completionChecks: [{id,title,reason,runId?,file?}]`。结构化 completed 记录存在阻断项时原 model/status 保留、effectiveStatus 为 active。CLI verify/write 同样返回检查清单；请求 completed 且存在阻断项时拒绝写入。新增 XML `verification/kind`（ui/api/documentation/maintenance）、report/screenshots 的不适用说明；closure 支持同步文档、规划与清理对象。同步文件／规划首次写入捕获 hash，文件后续变动会显示复核缺口。旧数据只读兼容，不自动填写确认、实测或交付事实。

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { archiveRequirement } from './requirement-archive.mjs';
 import fs from 'node:fs';
 import { Acceptance } from './acceptance.mjs';
 import path from 'node:path';
@@ -47,6 +48,8 @@ try {
     const service=new Acceptance(store), action=option('--action','list');
     if(action==='list')result=service.list(project);
     else if(action==='read')result=service.read(project,option('--id',option('--file')));
+    else if(action==='archive')result=archiveRequirement(service,project,option('--id'),option('--date'),option('--base-hash'),process.argv.includes('--dry-run'));
+    else if(action==='export'){fs.writeFileSync(option('--output'),service.export(project,option('--id'),option('--run')));result={ok:true,output:option('--output')};}
     else if(['verify','write','append'].includes(action))result=service.write(project,fs.readFileSync(option('--input'),'utf8'),{dryRun:action==='verify',append:action==='append'});
     else throw Error('acceptance --action 支持 list/read/verify/write/append');
   }

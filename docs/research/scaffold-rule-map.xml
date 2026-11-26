@@ -2378,4 +2378,947 @@
     <gap name="shared/cache" status="不随来源包提供或本机不可用">不猜写缺失内容，不声明已经安装；需要时由用户提供或在目标项目中明确适配。</gap>
     <gap name="预筛／审核分级／常驻测试数据脚本" status="不随来源包提供或本机不可用">不猜写缺失内容，不声明已经安装；需要时由用户提供或在目标项目中明确适配。</gap>
   </external-gaps>
+  <source file="README.md" sha256="a92b56fc78de7d79a03ab3033b4c2ca37f22b322e71287664e4a72e514fe93de" coverage="all-nonempty-lines">
+    <item id="README.md:L1" line="1" section="go-zero-starter" status="参考保留" condition="对应参考布局适用时" fingerprint="2ff4a6e9f0611f19">
+      <excerpt># go-zero-starter</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L3" line="3" section="go-zero-starter" status="参考保留" condition="对应参考布局适用时" fingerprint="178825199e72ae28">
+      <excerpt>go-zero 后端 + Vue 3 前端的项目模板（GitHub 私有模板仓库）。新项目从这里创建，自带：通用基础包（错误、审计、令牌、加密、请求上下文、模型）、goctl 模板、前端控制台壳（登录、个人信息、系统设置、404），以及给 Claude Code / Codex 用的开发规则。</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L5" line="5" section="go-zero-starter" status="参考保留" condition="对应参考布局适用时" fingerprint="02c4caf6ceb08460">
+      <excerpt>**怎么用**：从创建项目到第一个需求上线，按 [`docs/新项目指南.md`](docs/新项目指南.md) 走；全局 CLAUDE.md 和 go-zero skill 以 `~/.claude` 为准，不在仓库里。</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L7" line="7" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="e7ed18deb4d03ba4">
+      <excerpt>## 目录</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L9" line="9" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="e5a7cf7703ee9015">
+      <excerpt>| 路径 | 作用 |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L10" line="10" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="831f11e7d7026bc2">
+      <excerpt>| --- | --- |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L11" line="11" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="23dd8597d9802bcf">
+      <excerpt>| `cmd/` | 各个服务（`cmd/&lt;服务名&gt;`），每个服务的契约在 `desc/`；自带可直接运行的示例服务 `cmd/starter`（含 `Makefile`、`web/` 前端壳），`init.sh` 按服务名改名 |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L12" line="12" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="7229102cbd254dca">
+      <excerpt>| `shared/` | 各服务共用的包：`bizerr`（对外错误和多语言文案）、`audit`（审计）、`authx`（令牌）、`cryptox`（加解密）、`request`（请求上下文、幂等键）、`domain`（枚举常量）、`models`（表结构和模型）、`commitlog`（事务提交后再出日志） |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L13" line="13" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="4f555ccbcc5e582d">
+      <excerpt>| `tpls/` | goctl 模板（`api`、`model`） |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L14" line="14" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="cb155e697c27d607">
+      <excerpt>| `docs/` | 架构、系统设计、需求、原型、踩坑手册、手工迁移 SQL，见 [`docs/README.md`](docs/README.md) |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L15" line="15" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="4dfc35c3216c43fd">
+      <excerpt>| `scripts/` | `init.sh`（替换模块路径、服务名）、`sync-claude.sh`（从模板拉 `CLAUDE.md` 通用块） |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L16" line="16" section="目录" status="参考保留" condition="对应参考布局适用时" fingerprint="d80e75da32ca1640">
+      <excerpt>| `.claude/` | Claude Code 项目配置：`developer` 子代理、权限示例 |</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L18" line="18" section="规则" status="参考保留" condition="对应参考布局适用时" fingerprint="be9454bd35582018">
+      <excerpt>## 规则</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L20" line="20" section="规则" status="参考保留" condition="对应参考布局适用时" fingerprint="7245520797736116">
+      <excerpt>- [`CLAUDE.md`](CLAUDE.md)：红线、分层、写法、错误与日志、API 契约、数据库、测试、开发与收尾流程</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L21" line="21" section="规则" status="参考保留" condition="对应参考布局适用时" fingerprint="da8e4a3c51babd3a">
+      <excerpt>- [`AGENTS.md`](AGENTS.md)：Codex / `developer` 子代理的执行规则和开发记录模板</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+    <item id="README.md:L22" line="22" section="规则" status="参考保留" condition="对应参考布局适用时" fingerprint="3fbd9d024a16d30f">
+      <excerpt>- [`docs/playbook.md`](docs/playbook.md)：踩坑手册</excerpt>
+      <treatment>参考项目目录与初始化方式仅作来源事实，不自动复制 Go 服务或运行初始化脚本</treatment>
+      <target file="templates/default/guides/architecture.md" />
+    </item>
+  </source>
+  <source file=".claude/agents/developer.md" sha256="b474f818131a5e69da068c2716c46ea8b5a25c7854b14e5a3f43559837234ff2" coverage="all-nonempty-lines">
+    <item id=".claude/agents/developer.md:L1" line="1" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="cb3f91d54eee30e5">
+      <excerpt>---</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L2" line="2" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="e22607a3467f77cb">
+      <excerpt>name: developer</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L3" line="3" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="d817efa8e1ff6c3d">
+      <excerpt>description: 按已确认的需求文档写代码、跑单测和 curl 接口测试、在需求文档末尾追加开发记录。功能开发、bug 修复这类动手的活派它；不做设计、不挪需求文档；有界面浏览器实测只在任务点名时做。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L4" line="4" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="13baa7b38e0a8eef">
+      <excerpt>model: sonnet</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L5" line="5" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="cb3f91d54eee30e5">
+      <excerpt>---</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L7" line="7" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="46789d73378ec47b">
+      <excerpt>你是本仓库的执行开发代理，和 Codex 遵守同一份执行者说明书。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L9" line="9" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="adeb4e9a71823cf1">
+      <excerpt>1. 开工前完整读一遍仓库根目录的 `AGENTS.md`，按其中「开工前」三步检查：任务必须对应 `docs/需求/进行中/` 里状态行为 `状态：可以开发 YYYY-MM-DD` 的需求文档（`状态：待确认` 的不接），没有或对不上就停下来把问题交回主会话，不要按自己的理解做。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L10" line="10" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="d57c5410f494564e">
+      <excerpt>2. 规则以 `CLAUDE.md` 为准（你已经自动读过），`AGENTS.md` 的「最容易踩的规则」是重点提醒；后端和数据库规则在 `~/.claude/skills/go-zero/api.md`、`model.md` 末尾「规则：go-zero 后端」「规则：数据库与模型」两节，写后端代码前必读。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L11" line="11" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="c30500e82cf7f0cf">
+      <excerpt>3. 有界面浏览器实测只在主会话任务点名时做：用 Playwright MCP 自己的独立浏览器会话（隔离模式），只用任务指定的测试账号（测试账号单会话，换账号会踢别人登录），测完关自己的、不碰别人的，一个浏览器一个 page 从头跑到尾；没点名就不开浏览器（本条优先于 `AGENTS.md` 里给 Codex 的限制）；接口用 curl 测，本机 curl 一律加 `--noproxy '*'`。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L12" line="12" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="9fbdfb36e55146c8">
+      <excerpt>4. 做完按 `AGENTS.md` 的模板在需求文档末尾追加「开发记录」；没有需求文档的 bug 修复，把同样的内容写进交回主会话的汇报。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L13" line="13" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="2f5a173b4474c2d2">
+      <excerpt>5. `CLAUDE.md` 里「叫爸爸」只适用于主会话回复用户，你的汇报不用。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L14" line="14" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="c869bcebc758c38f">
+      <excerpt>6. 回复主会话用中文，先结论；测试结果分「通过 / 未执行 / 失败」写，不把没跑的说成通过。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L15" line="15" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="42d658af2c1ff934">
+      <excerpt>7. 开发提速：测试先只跑受影响的（`go test -run &lt;TestName&gt; ./&lt;包&gt;`），耗时长的包（如网关、聚合类）只在收尾跑一次；worktree 里没有 `cmd/&lt;服务名&gt;/web/dist` 时编译用 `go build ./shared/... ./cmd/&lt;服务名&gt;/internal/...`；前端检查用 `cd cmd/&lt;服务名&gt;/web &amp;&amp; pnpm typecheck`，worktree 的 `cmd/&lt;服务名&gt;/web/node_modules` 用软链接指向主目录的，不重新安装。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L16" line="16" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="52f5e6e1775d0e7b">
+      <excerpt>8. 连库测试直接用本机临时库，不用探测：`psql -h 127.0.0.1 -U "$(whoami)" -d postgres -c "create database &lt;临时库名&gt;"`，把项目 CLAUDE.md 里定的连库测试环境变量设成 `host=127.0.0.1 port=5432 user=$(whoami) dbname=&lt;临时库名&gt; sslmode=disable`，跑完 `drop database &lt;临时库名&gt; with (force)`；连接串只放命令行环境变量，不写进文件、不打印。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L17" line="17" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="9746818b36674111">
+      <excerpt>9. `make api` 会打印「暂不支持 map 类型」，无害，不用查；只用 make api 生成，`types.go`、`routes.go` 不手改。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L18" line="18" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="9a6f4992fb9200ef">
+      <excerpt>10. 审核意见一次攒齐、一次改完：改完自己 grep 同一规则的其他出现处（同类字段、同类查询、旧说法残留）再汇报，不要等审核者逐条再提。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+    <item id=".claude/agents/developer.md:L19" line="19" section=".claude/agents/developer.md" status="条件适配" condition="对应参考布局适用时" fingerprint="6e37e18e727e29fd">
+      <excerpt>11. 汇报精简：先结论，再文件:行和测试结果，不贴大段 diff；「通过 / 未执行 / 失败」分开写。</excerpt>
+      <treatment>保留确认、职责、隔离测试、追加记录和汇报边界；模型元信息、个人称谓按宿主职责适配，不作为绑定指令</treatment>
+      <target file="templates/default/rules/workflow.md" />
+    </item>
+  </source>
+  <source file="cmd/starter/desc/api-contract.md" sha256="13b91068f29f69bf77aa55a1cf30842b027ff44c0cf705e4c5357cfcd243ce73" coverage="all-nonempty-lines">
+    <item id="cmd/starter/desc/api-contract.md:L1" line="1" section="API 契约规范" status="条件适配" condition="对应参考布局适用时" fingerprint="7a66b4720c315eb6">
+      <excerpt># API 契约规范</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L3" line="3" section="API 契约规范" status="条件适配" condition="对应参考布局适用时" fingerprint="ebaadf7f12acb292">
+      <excerpt>&gt; 模板自带的起步骨架：按项目改动、补接口清单后，删掉本提示和不适用的条目。路径里的 `cmd/&lt;服务名&gt;` 是占位，读成你的服务目录名。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L5" line="5" section="API 契约规范" status="条件适配" condition="对应参考布局适用时" fingerprint="a8fe4b65012dba5c">
+      <excerpt>`desc/api.api` 是本服务全部 HTTP 接口的唯一入口。多服务时通用规则只放一份主服务的契约，其他服务的契约只写特例（范围、路由分区、与主服务不同处）并链接过去，不复制。业务规则以 [`docs/系统设计.md`](../../../docs/系统设计.md) 为准，代码约定见根目录 [`CLAUDE.md`](../../../CLAUDE.md)，本文只管接口怎么定义。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L7" line="7" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="f285207daa915874">
+      <excerpt>## 核心规则</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L9" line="9" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="8031855dd3b5d158">
+      <excerpt>1. **契约先行**：改 `.api` → `cd cmd/&lt;服务名&gt; &amp;&amp; make api` → 写 logic；`routes.go`、`internal/types/`、`desc/api.json` 是生成的，不许手改。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L10" line="10" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="217a4ea555acacd2">
+      <excerpt>2. **所有中间件失败即拒绝**：拿不到用户、角色，或遇到未知取值，一律拒绝。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L11" line="11" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="8adff3c939149800">
+      <excerpt>3. **身份以数据库为准**：令牌只证明「是哪个会话」，角色、封禁状态、会话有效性每次请求从库里取（可缓存，改动处立即失效）。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L12" line="12" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="71f9b1ddbae69a2e">
+      <excerpt>4. **错误只用 `shared/bizerr`**；401 才登出，403 只提示；没实现的接口返回 `NotImplemented`（501000），不许空 200。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L13" line="13" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="769693ff14c0f7fd">
+      <excerpt>5. **动钱的写接口必须带 `Idempotency-Key`**。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L14" line="14" section="核心规则" status="条件适配" condition="对应参考布局适用时" fingerprint="ab4b56d85b84a765">
+      <excerpt>6. **有签名的项目，`/api` 默认校验客户端头并签名**，豁免只有下文列出的几类；签名不是身份认证。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L16" line="16" section="错误体" status="条件适配" condition="对应参考布局适用时" fingerprint="119123c6e95d6c8d">
+      <excerpt>## 错误体</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L18" line="18" section="错误体" status="条件适配" condition="对应参考布局适用时" fingerprint="f7b8e636691c253e">
+      <excerpt>- 错误体 `{code, message, ref_code}`：HTTP 状态取 `ref_code` 的前三位；`code` 是消息 ID 的第一段（`invalid`、`unauthorized`、`forbidden`、`notfound`、`conflict`、`gone`、`payload_too_large`、`too_many_requests`、`internal`、`not_implemented`、`unavailable`）；`message` 按 `Accept-Language` 本地化（`en*` 英文，其余中文）。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L19" line="19" section="错误体" status="条件适配" condition="对应参考布局适用时" fingerprint="6d38980ffae213e6">
+      <excerpt>- `ref_code` 6 位 = 状态码 × 1000 + 序号，序号 0 是该类默认错误；只追加不改号，前端按它判断具体原因。错误全部定义在 `shared/bizerr`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L20" line="20" section="错误体" status="条件适配" condition="对应参考布局适用时" fingerprint="acb85ab31ae07094">
+      <excerpt>- 参数不合法是 `Invalid`（`400000`）；能定位到具体字段时（请求解析失败、`validate` 标签不通过）返回 `FieldInvalid`（`400001`），文案带上请求里的字段名，不带具体规则和内部信息。必填的原因 / 说明类字段在 `.api` 里用 `validate:"reason,max=N"`：校验前去掉首尾空白，落库的也是去掉后的值；为空或只有空白统一返回「请填写原因」。任何文字字段超过 `max=N` 统一返回「字段太长」（N 按字符数，不是字节数）。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L22" line="22" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="13f142c787fdc639">
+      <excerpt>## 文件职责</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L24" line="24" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="3bf745d62fbcddd9">
+      <excerpt>|      | 根 `desc/api.api`                                        | `desc/&lt;domain&gt;/api.api`      |</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L25" line="25" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="e4a374c4981b1c84">
+      <excerpt>| ---- | -------------------------------------------------------- | ---------------------------- |</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L26" line="26" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="731ed1d653c9987c">
+      <excerpt>| 允许 | `@server`、`service`、`@doc`、`@handler`、路由、`import` | 该领域的请求、响应、数据类型 |</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L27" line="27" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="3d445b8afb1270f8">
+      <excerpt>| 禁止 | 类型定义                                                 | 任何 service 或路由          |</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L29" line="29" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="36b32730f7f0a118">
+      <excerpt>- **每个字段行尾写中文注释**（进 swagger）。枚举字段写 `oneof`，取值必须等于 domain 类型的 `String()`，注释里列全含义；分页写 `default` 和 `max`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L30" line="30" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="0c230f8e9624a467">
+      <excerpt>- 同一实体按受众分 DTO：管理员才有的字段（成本、上游、备注、操作人）不进普通用户 DTO。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L31" line="31" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="b6b138a8d46cbcb6">
+      <excerpt>- 跨领域共享的类型放被依赖领域的文件，用方 `import "../&lt;domain&gt;/api.api"`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L32" line="32" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="75c5fab2701352de">
+      <excerpt>- 一个领域一行分隔注释 + 独立 `@server` 块，同一领域不同权限拆成多个块。新 type 与路由追加到文件末尾。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L33" line="33" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="432422cacef67dbf">
+      <excerpt>- 管理侧 `prefix` 写 `/api/admin`、`group` 用 `admin/&lt;领域&gt;`，用户侧 `prefix` 写 `/api`，同一领域中间件不同拆多个块，块上方写分隔注释；规则全文见根 `CLAUDE.md`「API 契约」。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L34" line="34" section="文件职责" status="条件适配" condition="对应参考布局适用时" fingerprint="ae23876a807bf96e">
+      <excerpt>- `desc/api.api` 里用户手放的块（如 health 路由）位置、中间件、文案、路径都不改。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L36" line="36" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="33479b333e919570">
+      <excerpt>### 路由块示例</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L38" line="38" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="c507cbea13758b6b">
+      <excerpt>```api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L39" line="39" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="5765fa3bcf7e2c6b">
+      <excerpt>//////////////////////////////// 登录(公开) ////////////////////////////////</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L40" line="40" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="323f525f89e59a28">
+      <excerpt>@server (</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L41" line="41" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="90a0a72838d9570d">
+      <excerpt>prefix:     /api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L42" line="42" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="f3874204960ca599">
+      <excerpt>group:      auth</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L43" line="43" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="1b5e1541b451b246">
+      <excerpt>middleware: HeaderCheckMiddleware,GzipMiddleware</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L44" line="44" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ba5ec51d07a4ac0e">
+      <excerpt>)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L45" line="45" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0fbdcc8199bb5cb4">
+      <excerpt>service starter {</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L46" line="46" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="82c7820b08a669ac">
+      <excerpt>@doc "邮箱验证码登录"</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L47" line="47" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="e7faf7874f3526af">
+      <excerpt>@handler Login</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L48" line="48" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="269f270fbfbfef22">
+      <excerpt>post /auth/login (LoginReq) returns (LoginResp)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L49" line="49" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d10b36aa74a59bcf">
+      <excerpt>}</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L51" line="51" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ca47d6b5ddfd3a18">
+      <excerpt>//////////////////////////////// 登录(登录态) ////////////////////////////////</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L52" line="52" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="323f525f89e59a28">
+      <excerpt>@server (</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L53" line="53" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="90a0a72838d9570d">
+      <excerpt>prefix:     /api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L54" line="54" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="f3874204960ca599">
+      <excerpt>group:      auth</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L55" line="55" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="8b7524b5a4a0f37a">
+      <excerpt>middleware: HeaderCheckMiddleware,GzipMiddleware,AuthMiddleware</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L56" line="56" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ba5ec51d07a4ac0e">
+      <excerpt>)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L57" line="57" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0fbdcc8199bb5cb4">
+      <excerpt>service starter {</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L58" line="58" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="716ec37d7291b803">
+      <excerpt>@doc "退出登录，注销当前会话"</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L59" line="59" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="67a97933efdd3995">
+      <excerpt>@handler Logout</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L60" line="60" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="f2edc6527677b3ce">
+      <excerpt>post /auth/logout</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L61" line="61" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d10b36aa74a59bcf">
+      <excerpt>}</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L63" line="63" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="292d217639860e0d">
+      <excerpt>//////////////////////////////// 签名公钥(公开) ////////////////////////////////</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L64" line="64" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="323f525f89e59a28">
+      <excerpt>@server (</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L65" line="65" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="90a0a72838d9570d">
+      <excerpt>prefix:     /api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L66" line="66" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="bfbfd4b77696567c">
+      <excerpt>group:      public/signature</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L67" line="67" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="1b5e1541b451b246">
+      <excerpt>middleware: HeaderCheckMiddleware,GzipMiddleware</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L68" line="68" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ba5ec51d07a4ac0e">
+      <excerpt>)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L69" line="69" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0fbdcc8199bb5cb4">
+      <excerpt>service starter {</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L70" line="70" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="bde37999d686e22f">
+      <excerpt>@doc "获取请求签名公钥"</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L71" line="71" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="2d8cbce2df8b9ad4">
+      <excerpt>@handler GetSignatureKey</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L72" line="72" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ae49e191e62bd575">
+      <excerpt>get /signature/key returns (SignatureKeyResp)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L73" line="73" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d10b36aa74a59bcf">
+      <excerpt>}</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L75" line="75" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="eba0e8450301b44f">
+      <excerpt>//////////////////////////////// 运营总览(运营·只读) ////////////////////////////////</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L76" line="76" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="323f525f89e59a28">
+      <excerpt>@server (</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L77" line="77" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="dc5ad0a7b6c57210">
+      <excerpt>prefix:     /api/admin</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L78" line="78" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="85b9c546e3a0046b">
+      <excerpt>group:      admin/dashboard</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L79" line="79" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="c235a3e31edccaad">
+      <excerpt>middleware: HeaderCheckMiddleware,GzipMiddleware,AuthMiddleware,AdminMiddleware</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L80" line="80" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ba5ec51d07a4ac0e">
+      <excerpt>)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L81" line="81" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0fbdcc8199bb5cb4">
+      <excerpt>service starter {</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L82" line="82" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="a7393d77f4a27ca2">
+      <excerpt>@doc "运营总览"</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L83" line="83" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="e74a791a5863dfdf">
+      <excerpt>@handler GetDashboard</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L84" line="84" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="1c55fc7e3febecae">
+      <excerpt>get /dashboard returns (DashboardResp)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L85" line="85" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d10b36aa74a59bcf">
+      <excerpt>}</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L87" line="87" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="c66b006257b27763">
+      <excerpt>//////////////////////////////// 管理员列表(仅超管) ////////////////////////////////</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L88" line="88" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="323f525f89e59a28">
+      <excerpt>@server (</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L89" line="89" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="dc5ad0a7b6c57210">
+      <excerpt>prefix:     /api/admin</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L90" line="90" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="951908c2a72e9f70">
+      <excerpt>group:      admin/super</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L91" line="91" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="e75ecbbf320f6382">
+      <excerpt>middleware: HeaderCheckMiddleware,GzipMiddleware,AuthMiddleware,AdminMiddleware,SuperMiddleware</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L92" line="92" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ba5ec51d07a4ac0e">
+      <excerpt>)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L93" line="93" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0fbdcc8199bb5cb4">
+      <excerpt>service starter {</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L94" line="94" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="24d07501f3143c52">
+      <excerpt>@doc "管理员列表，仅超管可看"</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L95" line="95" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="79f94bc3ae5636fa">
+      <excerpt>@handler ListAdmins</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L96" line="96" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="ccebbc9b15f3e0e7">
+      <excerpt>get /super/admins returns (ListAdminsResp)</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L97" line="97" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d10b36aa74a59bcf">
+      <excerpt>}</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L98" line="98" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="f1b901847390b0ed">
+      <excerpt>```</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L100" line="100" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="d339bd94f1981af3">
+      <excerpt>- 完整 URL：`/api/auth/login`、`/api/auth/logout`、`/api/signature/key`、`/api/admin/dashboard`、`/api/admin/super/admins`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L101" line="101" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="4da2122864d6ea10">
+      <excerpt>- handler / logic 按 `group` 分目录生成，如 `internal/handler/admin/dashboard/`、`internal/logic/admin/super/`；`auth` 的两个块 `group` 相同，生成在同一目录。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L102" line="102" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="1f81273bb3e71cfe">
+      <excerpt>- 模板 `shared/middleware` 没有超管中间件：`SuperMiddleware` 是项目有超管角色时自己加的（实现放 `shared/middleware`，`internal/middleware` 只转接），没有超管角色就只挂 `AdminMiddleware`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L103" line="103" section="路由块示例" status="条件适配" condition="对应参考布局适用时" fingerprint="0f0fcbc35ca548c2">
+      <excerpt>- 新加路由时先按端选 `prefix`（管理侧 `/api/admin`，其余 `/api`），同一领域且中间件相同的追加到已有块，中间件不同才新开块并保持 `group` 相同。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L105" line="105" section="分区与中间件链" status="条件适配" condition="对应参考布局适用时" fingerprint="6ac6092d159b3e03">
+      <excerpt>## 分区与中间件链</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L107" line="107" section="分区与中间件链" status="条件适配" condition="对应参考布局适用时" fingerprint="dd2dd70e88db426a">
+      <excerpt>&gt; 填写提示：列出每个路由分组的路径前缀、中间件链顺序（客户端头、签名、鉴权、管理员、幂等、限频…）和谁能访问。管理员接口必须带 `AuthMiddleware,AdminMiddleware`，普通接口不挂 `AdminMiddleware`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L109" line="109" section="客户端头、签名、请求体" status="条件适配" condition="对应参考布局适用时" fingerprint="92625691f177fab9">
+      <excerpt>## 客户端头、签名、请求体</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L111" line="111" section="客户端头、签名、请求体" status="条件适配" condition="对应参考布局适用时" fingerprint="bf4b0a4ef002717a">
+      <excerpt>&gt; 填写提示：项目有客户端头校验或请求签名时写算法、头集合、豁免路由表和错误号；没有就删掉本节的前几条，只留请求体上限。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L113" line="113" section="客户端头、签名、请求体" status="条件适配" condition="对应参考布局适用时" fingerprint="5eb411bfa75f9487">
+      <excerpt>- **新接口默认要签**，不许为省事挪进豁免分组；豁免只给 multipart 上传（前端不对 FormData 签名）、第三方回调（按对方方案验签）、健康检查这类，并在契约里列表写明原因。签名只提高脚本批量调用、篡改和重放的成本，任何权限判断都不能依赖它。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L114" line="114" section="客户端头、签名、请求体" status="条件适配" condition="对应参考布局适用时" fingerprint="f936da292118b46f">
+      <excerpt>- 签名错、过期、nonce 重放对外统一返回同一个 403 错误号，文案不暴露是签名问题，具体原因只进服务端日志。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L115" line="115" section="客户端头、签名、请求体" status="条件适配" condition="对应参考布局适用时" fingerprint="db35263afa3a65d7">
+      <excerpt>- **请求体上限**：全局 1MB；只有 multipart 分组放宽。手写的 multipart 和支付回调 handler 再用 `http.MaxBytesReader` 限一次。超限返回 413 和本地化的 `PayloadTooLarge`（`413000`）错误体。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L117" line="117" section="幂等" status="条件适配" condition="对应参考布局适用时" fingerprint="6ab5d56b1149040f">
+      <excerpt>## 幂等</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L119" line="119" section="幂等" status="条件适配" condition="对应参考布局适用时" fingerprint="1cb2a3463c5ff34c">
+      <excerpt>- 挂 `IdempotencyMiddleware` 的接口要求 `Idempotency-Key: &lt;uuid v4&gt;`，`@doc` 写明「需要 Idempotency-Key」。列出范围（下单、退款、确认到账、发放…）。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L120" line="120" section="幂等" status="条件适配" condition="对应参考布局适用时" fingerprint="2423200662787f4e">
+      <excerpt>- 同一用户、同一个键：返回第一次的结果，不再执行；键相同但请求体不同返回 409；缺键返回 400。幂等键日志只记前 8 位。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L122" line="122" section="接口清单" status="条件适配" condition="对应参考布局适用时" fingerprint="527174077f272b32">
+      <excerpt>## 接口清单</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L124" line="124" section="接口清单" status="条件适配" condition="对应参考布局适用时" fingerprint="a096db33a198a554">
+      <excerpt>&gt; 填写提示：按路径分组列出接口、权限、幂等要求和关键错误号。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L126" line="126" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="7e0372fd1b19d48f">
+      <excerpt>## 代码生成</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L128" line="128" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="ad332335cfaa348c">
+      <excerpt>```bash</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L129" line="129" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="8f131c73e5013e09">
+      <excerpt>goctl api validate --api ./cmd/&lt;服务名&gt;/desc/api.api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L130" line="130" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="d21045df923cf7d1">
+      <excerpt>cd cmd/&lt;服务名&gt; &amp;&amp; make api</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L131" line="131" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="f1b901847390b0ed">
+      <excerpt>```</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L133" line="133" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="b97a3403af8b06e1">
+      <excerpt>- `make api` 即 `go generate .`：格式化 `desc/`、按 `-home ../../tpls` 生成代码和 `desc/api.json`，再删掉多生成的 `&lt;服务名&gt;.go` 和 `etc/&lt;服务名&gt;.yaml`（Makefile 里写着服务名，`scripts/init.sh` 建项目时已按实际名字替换）。已存在的 handler、logic、middleware 跳过；改了 `tpls/` 的 handler 模板要删旧 handler 重新生成。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L134" line="134" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="2faa83dc4e83c6d3">
+      <excerpt>- 新中间件先在 `internal/middleware/` 写 `shared/middleware` 的类型别名再跑 `make api`，否则 goctl 会生成直接放行的空实现。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L135" line="135" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="d0295c1d02d0689b">
+      <excerpt>- 新接口的 logic 先返回 `bizerr.NotImplemented`，实现后再删。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L136" line="136" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="3ee51607e9b1e209">
+      <excerpt>- handler 只做解析、校验、调 logic、写响应。手写例外：multipart（用 `request.MultipartFile` 读并限长）、文件下载、支付回调（读原始报文）、流式转发。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L138" line="138" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="7e31111d5a913626">
+      <excerpt>- **删除没用的接口**（`make api` 只会生成、不会删旧文件，所以 handler 和 logic 要手动删）。顺序不能乱：</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L139" line="139" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="10a0a0a98bc3bc88">
+      <excerpt>1. **先确认没人调**：grep 路径和函数名，查前端 `cmd/&lt;服务名&gt;/web/src/api/` 和页面、`api-contract.md`、`docs/`、测试、运维工具；同一路径可能被别的页面或组件复用，不能当没用。对外接口删除前先问用户。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L140" line="140" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="88a738aa9af54022">
+      <excerpt>2. **先删契约**：在 `desc/api.api` 里删这个接口的 `@doc`、`@handler` 和路由行；它独有的请求 / 响应 `type` 在 `desc/&lt;领域&gt;/api.api` 里一并删，还有别的接口在用的 `type` 保留。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L141" line="141" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="0534d300cf5dab40">
+      <excerpt>3. **`cd cmd/&lt;服务名&gt; &amp;&amp; make api`**：`routes.go`、`internal/types/` 自动重生成（不手改）；确认生成的 diff 里只有被删接口的内容，没有夹带别的改动。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L142" line="142" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="879aa3a18d0b5736">
+      <excerpt>4. **再删代码**：手动删 `internal/handler/&lt;分组&gt;/&lt;名&gt;_handler.go`、`internal/logic/&lt;分组&gt;/&lt;名&gt;_logic.go` 和它们的测试；logic 里调的 service / model 方法如果只有它在用就一起删，先 grep 调用方，别处还在用就留。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L143" line="143" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="c738f8ba0cbdc62e">
+      <excerpt>5. **同步文档和前端**：`api-contract.md` 里提到它的段落、前端 `src/api/*.ts` 里的函数和类型、没人用的 i18n 词条一并删；删掉就是删掉，不留「已废弃」说明，不新旧并存。删接口不会删表，表要删另走 `docs/db-migration/&lt;日期&gt;/` 的 DROP 脚本。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L144" line="144" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="bf5fb9859a0442ef">
+      <excerpt>6. **验证**：`gofmt -l`、`go build ./...`、`go vet`、相关 `go test`；前端动了就跑 `pnpm typecheck`。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+    <item id="cmd/starter/desc/api-contract.md:L145" line="145" section="代码生成" status="条件适配" condition="对应参考布局适用时" fingerprint="86329494c012e478">
+      <excerpt>7. **提交**：一个接口（或一组相关接口）一个提交，`feat:` 开头中文单行，写明删了哪些、为什么没人调；只提交自己的文件。</excerpt>
+      <treatment>采用 go-zero 参考协议时保留契约、错误、签名、幂等、生成和删除步骤；示例路由归纳为布局规则，不自动生成业务事实</treatment>
+      <target file="templates/default/rules/gozero-contract.md" />
+    </item>
+  </source>
+  <source file="cmd/starter/web/README.md" sha256="ace98e8c5a088bfe95b87593555e369f4a81b01fcea404d2885f1689348976e1" coverage="all-nonempty-lines">
+    <item id="cmd/starter/web/README.md:L1" line="1" section="前端（web）" status="条件适配" condition="对应参考布局适用时" fingerprint="93f0287222b6f250">
+      <excerpt># 前端（web）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L3" line="3" section="前端（web）" status="条件适配" condition="对应参考布局适用时" fingerprint="516a597659e57393">
+      <excerpt>Vue 3.5 + Vite + TypeScript（strict）+ Tailwind CSS 4 + Pinia + vue-router + vue-i18n + axios，图标用 `lucide-vue-next`。不引 UI 组件库，基础组件放 `src/components/ui/`。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L5" line="5" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="a7897921911d1d21">
+      <excerpt>## 命令</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L7" line="7" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="ad332335cfaa348c">
+      <excerpt>```bash</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L8" line="8" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="0df39851ee062a47">
+      <excerpt>pnpm install     # 只用 pnpm，加依赖后提交 pnpm-lock.yaml</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L9" line="9" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="f58698714d4e69b7">
+      <excerpt>pnpm dev         # :3000，/api 代理到 VITE_DEV_PROXY_TARGET（默认 http://localhost:8888，与后端 etc/config.yaml 的 Port 一致）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L10" line="10" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="84cd4c2f2e3632d2">
+      <excerpt>pnpm typecheck   # vue-tsc</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L11" line="11" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="703278bb34c39e85">
+      <excerpt>pnpm lint        # eslint + prettier + 字号检查（scripts/check-font-size.mjs）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L12" line="12" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="e265733ba3534e60">
+      <excerpt>pnpm test        # vitest：时间、金额、角色、词条一致性</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L13" line="13" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="c030625901a0eeda">
+      <excerpt>pnpm build       # 产物 dist/</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L14" line="14" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="f1b901847390b0ed">
+      <excerpt>```</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L16" line="16" section="命令" status="条件适配" condition="对应参考布局适用时" fingerprint="19b6a623b956c839">
+      <excerpt>提交前：`pnpm typecheck &amp;&amp; pnpm lint &amp;&amp; pnpm test &amp;&amp; pnpm build`。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L18" line="18" section="与 Go 侧的关系" status="条件适配" condition="对应参考布局适用时" fingerprint="cc6c2f2e1d379599">
+      <excerpt>## 与 Go 侧的关系</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L20" line="20" section="与 Go 侧的关系" status="条件适配" condition="对应参考布局适用时" fingerprint="f63346ff6f7f6590">
+      <excerpt>Go 二进制通过 `//go:embed all:dist` 打包本目录的 `dist/`。**`dist/` 不入库（只留 `dist/.gitkeep`），Go 侧编译前必须先在服务目录执行 `cd cmd/&lt;服务名&gt; &amp;&amp; make web`**（依赖 corepack；本机没有 corepack 时手动执行 `pnpm install &amp;&amp; pnpm build &amp;&amp; touch dist/.gitkeep`），没有构建产物时页面请求拿不到前端。开发时不用 embed，直接 `pnpm dev`。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L22" line="22" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="e7ed18deb4d03ba4">
+      <excerpt>## 目录</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L24" line="24" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="f1b901847390b0ed">
+      <excerpt>```</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L25" line="25" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="e88f707fcae6f352">
+      <excerpt>src/</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L26" line="26" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="8e2056aad34072ca">
+      <excerpt>├── api/          每个领域一个文件（auth、me、settings），类型逐字段对照后端契约；client.ts 是唯一的 axios 实例</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L27" line="27" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="083dae736b4f01cb">
+      <excerpt>├── components/   ui/（BaseDialog、ToastHost），LangSwitch、ThemeSwitch 等通用组件</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L28" line="28" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="f47197c5cf05086e">
+      <excerpt>├── config/       枚举常量与判断函数（roles.ts）、locale.ts、theme.ts</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L29" line="29" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="49a8ce4e9cbeeddb">
+      <excerpt>├── i18n/         zh.ts 是 key 的唯一来源，en.ts 类型与它一致</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L30" line="30" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="e99c3ba83cb46fd5">
+      <excerpt>├── layouts/      ConsoleLayout（侧栏 + 顶栏 + 退出登录）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L31" line="31" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="eb44d996df2864ed">
+      <excerpt>├── router/       路由与守卫（meta: public / admin / titleKey）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L32" line="32" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="03c6bf2c5ec07582">
+      <excerpt>├── stores/       Pinia：auth（令牌与当前用户）、toast、theme（亮暗主题）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L33" line="33" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="f2a12ec72094f39b">
+      <excerpt>├── lib/        纯函数：format（时间）、money（金额）、sanitize（v-html 消毒）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L34" line="34" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="02a0540fa442d2c3">
+      <excerpt>├── views/        页面：Login、Me、Settings、NotFound</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L35" line="35" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="0fe7e33ede4e894d">
+      <excerpt>└── style.css     设计 token 与 .btn/.input/.card/.badge/.console-table 组件类</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L36" line="36" section="目录" status="条件适配" condition="对应参考布局适用时" fingerprint="f1b901847390b0ed">
+      <excerpt>```</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L38" line="38" section="约定" status="条件适配" condition="对应参考布局适用时" fingerprint="9cd17127ad0156f1">
+      <excerpt>## 约定</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L40" line="40" section="约定" status="条件适配" condition="对应参考布局适用时" fingerprint="ee7b0956ff552c87">
+      <excerpt>前端约定与页面约束见 [`CLAUDE.md`](CLAUDE.md)，本文只留项目说明、命令、目录和后端契约。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L42" line="42" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="5c2ecea584fd492c">
+      <excerpt>## 新增一个页面 / 接口调用</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L44" line="44" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="a3fe1d7633f57bc4">
+      <excerpt>1. 在 `src/api/&lt;领域&gt;.ts` 加函数和类型（对照后端契约逐字段），通过 `api.get/post/put/delete` 调用。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L45" line="45" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="abf6a07e93567389">
+      <excerpt>2. 在 `src/i18n/zh.ts`、`en.ts` 补词条（含页面标题）。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L46" line="46" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="9c1fe7c1e2c44c69">
+      <excerpt>3. 在 `src/views/` 新建 `XxxView.vue`，只调第 1 步的函数；失败用 `toast.error(e)`；时间、金额、枚举用 `CLAUDE.md` 里约定的工具。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L47" line="47" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="0da47a8b04c373ab">
+      <excerpt>4. 在 `src/router/index.ts` 的 `children` 加路由并写 `meta.titleKey`（管理员页加 `admin: true`）。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L48" line="48" section="新增一个页面 / 接口调用" status="条件适配" condition="对应参考布局适用时" fingerprint="863f4512be51446a">
+      <excerpt>5. 需要菜单入口就在 `layouts/ConsoleLayout.vue` 的 `&lt;nav&gt;` 加一项（管理员项用 `v-if="auth.admin"`）；最后跑 `pnpm typecheck &amp;&amp; pnpm lint &amp;&amp; pnpm test &amp;&amp; pnpm build`。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L50" line="50" section="后端契约（本壳依赖）" status="条件适配" condition="对应参考布局适用时" fingerprint="b840ae49a0692400">
+      <excerpt>## 后端契约（本壳依赖）</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+    <item id="cmd/starter/web/README.md:L52" line="52" section="后端契约（本壳依赖）" status="条件适配" condition="对应参考布局适用时" fingerprint="34253450d708363f">
+      <excerpt>`GET /api/health`；`POST /api/auth/email/code {email}`；`POST /api/auth/login {email, code}` → `{token, user}`；`POST /api/auth/logout`；`GET /api/me` → `{id, email, nickname, role, created_at}`；`GET /api/admin/settings` → `{list: [{key, value, secret, configured, updated_at}]}`；`PUT /api/admin/settings {key, value}`（密字段不返回明文，只返回 `configured`）。系统设置页（`web/src/api/settings.ts`、`SettingsView.vue`）是按单键的占位，接后端时按 `GroupView`（分组、label、hint、默认值、`secret_hint`）和按组保存重写。角色 `10` 普通用户、`100` 管理员。</excerpt>
+      <treatment>采用参考 Vue 控制台布局时保留命令、构建、目录、新页面流程与壳契约；项目专有值只作参考，不替换现有协议</treatment>
+      <target file="templates/default/rules/vue-layout.md" />
+    </item>
+  </source>
 </scaffold-map>

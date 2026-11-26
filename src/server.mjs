@@ -1,3 +1,5 @@
+import { seedDemoArchitecture } from './demo-architecture.mjs';
+import { systemState } from "./evolution.mjs";
 import http from 'node:http';
 import { Acceptance } from './acceptance.mjs';
 import fs from 'node:fs';
@@ -15,6 +17,7 @@ const root = path.resolve(directory, '..');
 const iconsDirectory = path.dirname(fileURLToPath(import.meta.resolve('@phosphor-icons/web/regular')));
 const assets = {
   '/': ['web/index.html', 'text/html; charset=utf-8'],
+  '/evolution.js': ['web/evolution.js','text/javascript; charset=utf-8'],
   '/acceptance.js': ['web/acceptance.js','text/javascript; charset=utf-8'],
   '/acceptance.css': ['web/acceptance.css','text/css; charset=utf-8'],
   '/maintenance.js': ['web/maintenance.js','text/javascript; charset=utf-8'],
@@ -36,11 +39,13 @@ const assets = {
 const send = (res, status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
 export function createApp({ demo = false, dataDir = path.join(root,'.runtime',demo ? demoDirectory : 'workbench'), store = new Workbench(dataDir) } = {}) {
   store.recover(); if (demo) seedDemo(store);
+  const demoReady=demo?seedDemoArchitecture(store).catch(error=>{store.recoveryWarnings.push({message:'示例架构未初始化：'+error.message});}):Promise.resolve();
   const architecture=new Architecture(store);
   const acceptance=new Acceptance(store);
   const nonce = randomBytes(32).toString('hex');
   const server = http.createServer(async (req, res) => {
   try {
+    await demoReady;
     const port = server.address()?.port;
     const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
     if (!allowedHosts.has(req.headers.host)) throw new Fault('Host 不匹配', 403);
@@ -48,6 +53,10 @@ export function createApp({ demo = false, dataDir = path.join(root,'.runtime',de
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'");
     const url = new URL(req.url, `http://${req.headers.host}`);
     const pathname = url.pathname;
+    if(demo && req.method==='GET' && ['/demo/permission-preview.html','/demo/permission-preview.css','/demo/permission-preview.js'].includes(pathname)){
+      const target=path.join(root,'web',pathname.slice(1));
+      res.writeHead(200,{'Content-Type':pathname.endsWith('.html')?'text/html; charset=utf-8':pathname.endsWith('.css')?'text/css':'text/javascript'});return res.end(fs.readFileSync(target));
+    }
     if (req.method === 'GET' && pathname === '/api/session') return send(res, 200, { nonce, demo, dataDir: store.dataDir, root, version: '0.1.0', layout: projectLayout });
     if (req.method === 'GET' && pathname === '/api/skill') {
       const allowed = ['SKILL.md','references/acceptance.md','assets/acceptance/requirement.xml','assets/acceptance/run.xml','references/architecture.md','assets/architecture/version.xml','references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml','references/decision-notes.md','references/note-operations.md','assets/notes/proposed.md','assets/notes/implemented.md','assets/notes/rejected.md'].map(file=>'skills/agent-workbench/'+file);
@@ -92,10 +101,21 @@ export function createApp({ demo = false, dataDir = path.join(root,'.runtime',de
     if (pathname === '/api/projects' && req.method === 'POST') return send(res, 201, store.register(input));
     if (pathname === '/api/global' && req.method === 'POST') { store.setGlobal(input.file); return send(res, 200, { ok: true }); }
     if (pathname === '/api/changes' && req.method === 'POST') return send(res,201,store.writeChange(input));
-    const acceptanceMatch=pathname.match(/^\/api\/projects\/([^/]+)\/acceptance(?:\/(evidence))?$/);
+    const systemMatch=pathname.match(/^\/api\/projects\/([^/]+)\/evolution$/);
+    if(systemMatch && req.method==='GET')return send(res,200,systemState(store,systemMatch[1],acceptance));
+    const reportMatch=pathname.match(/^\/api\/projects\/([^/]+)\/acceptance\/report\/([^/]+)\/([^/]+)\/(.+)$/);
+    if(reportMatch && req.method==='GET') {
+      const [,id,key,run,file]=reportMatch.map(v=>decodeURIComponent(v));
+      const result=acceptance.resource(id,key,run,file);
+      const prefix=new URL(pathname.slice(0,pathname.indexOf('/report/')+8)+encodeURIComponent(key)+'/'+encodeURIComponent(run)+'/',url.origin).href;
+      res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' ${prefix}; style-src 'unsafe-inline' ${prefix}; img-src data: ${prefix}; font-src ${prefix}; media-src ${prefix}; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`);
+      res.writeHead(200,{'Content-Type':result.type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(result.data);
+    }
+    const acceptanceMatch=pathname.match(/^\/api\/projects\/([^/]+)\/acceptance(?:\/(evidence|export))?$/);
     if(acceptanceMatch && req.method==='GET') {
       const [,id,operation]=acceptanceMatch;
       const key=url.searchParams.get('id');
+      if(operation==='export'){const data=acceptance.export(id,key,url.searchParams.get('run'));res.writeHead(200,{'Content-Type':'application/gzip','Content-Disposition':'attachment; filename="evidence.tar.gz"'});return res.end(data);}
       if(operation==='evidence') {
         const result=acceptance.evidence(id,key,url.searchParams.get('file'));
         res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'self'");

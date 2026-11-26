@@ -1,94 +1,64 @@
-const names = {
-  passed: "通过",
-  failed: "失败",
-  untested: "未执行",
-  blocked: "阻塞",
-  na: "不适用",
-  stale: "待复核",
-  "review-pending": "待审核",
-  pending: "待验证",
-  active: "验证中",
-  completed: "已完成",
-};
-export function renderAcceptance(data, S, u) {
-  const { esc, button, markdown, empty } = u;
-  const attr = (name, value) => `data-${name}="${esc(value)}"`;
-  const badge = (status, label) =>
-    `<span class="acceptance-status ${esc(status)}">${esc(label ?? names[status] ?? status)}</span>`;
-  const visible = data.items.filter(
-    (i) =>
-      (!S.acceptanceQuery || i.model.title.includes(S.acceptanceQuery)) &&
-      (!S.acceptanceStatus || i.effectiveStatus === S.acceptanceStatus),
-  );
-  visible.sort(
-    (a, b) =>
-      (({ active: 0, pending: 1, completed: 2 })[a.effectiveStatus] ?? 3) -
-      ({ active: 0, pending: 1, completed: 2 }[b.effectiveStatus] ?? 3),
-  );
-  const selected = S.acceptanceId
-    ? data.items.find(
-        (i) => i.model.id === S.acceptanceId || i.file === S.acceptanceId,
-      )
-    : visible[0];
-  const panel = (name, label, file = "") =>
-    button(
-      label,
-      "acceptance-panel",
-      `${attr("panel", name)} ${attr("file", file)}`,
-      "text small",
-    );
-  const evidence = (e) => panel("evidence", esc(e.title) + " ↗", e.file);
-  const list = `<aside class="acceptance-list"><h2>需求与修复</h2><form id="acceptance-search"><input name="query" aria-label="搜索需求" placeholder="搜索需求…" value="${esc(S.acceptanceQuery)}"><button class="btn icon" type="submit" aria-label="搜索需求">${u.icon("magnifying-glass")}</button></form>${u.dropdown("acceptance-status", "需求状态", [{ value: "", label: "全部状态" }, ...["pending", "active", "completed"].map((value) => ({ value, label: names[value] }))], S.acceptanceStatus)}<nav aria-label="需求列表">${visible.map((i) => `<button class="requirement-row ${selected === i ? "active" : ""}" data-action="acceptance-go" ${attr("id", i.model.id)}><span><strong>${esc(i.model.title)}</strong>${badge(i.effectiveStatus)}</span><small>${i.passed}/${i.criteria.length} 项通过${i.legacy ? " · 旧格式" : ""}</small></button>`).join("") || '<p class="muted">暂无匹配的需求。</p>'}</nav></aside>`;
-  let detail = empty(
-    "尚无需求验收",
-    "由 Agent／CLI 在项目需求文档中记录标准与验证结果。",
-  );
-  let overlay = "";
-  if (selected) {
-    const { model: m, criteria } = selected;
-    const runs = m.runs?.run ?? [];
-    const results = criteria
-      .map(
-        (c) =>
-          `<tr><td>${esc(c.text)}</td><td>${badge(c.status, c.status === "passed" && c.retested ? "复测通过" : undefined)}${c.result?.reason ? `<small>${esc(c.result.reason)}</small>` : ""}</td><td>${(c.result?.evidenceList?.evidence ?? []).map(evidence).join(" ") || "—"}</td></tr>`,
-      )
-      .join("");
-    const review = m.review?.status ?? "pending",
-      reviewStale =
-        m.review?.version &&
-        (m.review.version !== m.version ||
-          criteria.some((c) => c.status === "stale"));
-    detail = `${button("← 需求列表", "acceptance-back", "", "text acceptance-mobile-back")}<header class="requirement-heading"><h1>${esc(m.title)}</h1>${badge(selected.effectiveStatus)}${panel("original", "查看需求原文 ↗")}</header><p>${esc(m.description ?? "")}</p><p class="muted small">${m.prototypeFile ? evidence({ file: m.prototypeFile, title: "原型预览" }) : ""}　代码版本 ${esc(m.version || "未记录")}</p>${selected.legacy ? '<p class="notice">当前文档沿用旧格式，结构化验证结果尚未记录。</p>' : ""}${selected.warnings.map((w) => `<p class="notice warning">${esc(w)}</p>`).join("")}<section><div class="section-heading"><h2>验收标准</h2><span>${selected.passed}/${criteria.length} 项通过</span></div><div class="acceptance-table"><table class="table"><thead><tr><th>标准</th><th>验证结果</th><th>证据</th></tr></thead><tbody>${results}</tbody></table></div>${panel("history", "查看验证历史 →")}</section><div class="acceptance-summary"><section><h2>代码审核</h2>${badge(reviewStale ? "stale" : review === "pending" ? "review-pending" : review)}<p>${esc(m.review?.summary ?? "尚未记录审核结论")}</p>${m.review?.reviewer ? `<small>${esc(m.review.reviewer)} · ${esc(m.review.version)}</small>` : ""}</section><section><h2>交付情况</h2><p>${esc(m.delivery ?? "尚未记录交付情况")}</p><small>${criteria.length - selected.passed} 项待处理</small></section></div><section><h2>相关决定</h2>${selected.decisionDetails.map((d) => (d.exists ? button(esc(d.title) + " ↗", "acceptance-decision", attr("file", d.file), "text doc-link") : `<p class="notice warning">关联决定未找到：${esc(d.file)}</p>`)).join("") || '<p class="muted">暂无关联决定。</p>'}</section>`;
-    if (S.acceptancePanel) {
-      let body = "",
-        title = "";
-      if (S.acceptancePanel === "original") {
-        title = "需求原文";
-        body = markdown(selected.content, selected.file, S.projectId);
-      }
-      if (S.acceptancePanel === "history") {
-        title = "验证历史";
-        body =
-          runs
-            .slice()
-            .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-            .map(
-              (r) =>
-                `<section class="verification-round"><h2>${esc(r.id)}</h2><p class="muted small">${esc(r.at)} · 代码 ${esc(r.version)}</p>${(r.results?.result ?? []).map((v) => `<div class="verification-result"><strong>${esc(v.standard)}</strong>${badge(v.status)}${v.reason ? `<p>${esc(v.reason)}</p>` : ""}<div>${(v.evidenceList?.evidence ?? []).map(evidence).join(" ")}</div></div>`).join("")}</section>`,
-            )
-            .join("") || "<p>尚未记录验证。</p>";
-      }
-      if (S.acceptancePanel === "evidence") {
-        title = "证据与原型";
-        const url = `/api/projects/${encodeURIComponent(S.projectId)}/acceptance/evidence?id=${encodeURIComponent(m.id)}&file=${encodeURIComponent(S.acceptanceEvidence)}`;
-        body = `<p class="path-line">${esc(S.acceptanceEvidence)}</p><p class="small muted">原始文件不可用时，预览会显示具体读取错误。</p><iframe class="acceptance-evidence" sandbox title="证据预览" src="${esc(url)}"></iframe><a href="${esc(url)}" target="_blank" rel="noopener">打开原始文件 ↗</a>`;
-      }
-      overlay = `<div class="maintenance-backdrop" data-action="acceptance-panel" data-panel=""></div><aside class="maintenance-detail acceptance-drawer" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1"><div class="decision-drawer-bar"><strong>${title}</strong>${button("关闭", "acceptance-panel", attr("panel", ""), "small")}</div><div class="decision-drawer-body">${body}</div></aside>`;
-    }
-  } else if (S.acceptanceId)
-    detail = empty(
-      "需求不可用",
-      "文档可能已移动、标识重复或无法解析，请检查来源提示。",
-    );
-  return `<div class="acceptance-page ${S.acceptanceId ? "has-selection" : ""}">${data.warnings.map((w) => `<p class="notice warning">${esc(w.file)} · ${esc(w.message)}</p>`).join("")}<div class="acceptance-workspace">${list}<article class="acceptance-reader">${detail}</article></div>${overlay}</div>`;
+const names={passed:'通过',failed:'失败',untested:'未执行',blocked:'阻塞',na:'不适用',stale:'待复核',pending:'待确认',active:'进行中',completed:'已完成',unknown:'未记录'};
+const roundResults=r=>r?.cases?.case?.length?r.cases.case:r?.results?.result??[];
+export function renderAcceptance(data,S,u){
+ const {esc,button,markdown,empty,icon,dropdown}=u;
+ const attr=(n,v)=>`data-${n}="${esc(v??'')}"`;
+ const badge=(status,label)=>`<span class="acceptance-status ${esc(status)}">${esc(label??names[status]??status)}</span>`;
+ const action=(label,name,attrs='',classes='text small')=>button(label,name,attrs,classes);
+ const tabAction=(label,tab)=>action(label,'acceptance-tab',attr('tab',tab),'text context-link');
+ const visible=data.items.filter(i=>(!S.acceptanceQuery||i.model.title.includes(S.acceptanceQuery))&&(!S.acceptanceStatus||i.effectiveStatus===S.acceptanceStatus)).sort((a,b)=>({active:0,pending:1,completed:2}[a.effectiveStatus]??3)-({active:0,pending:1,completed:2}[b.effectiveStatus]??3));
+ const selected=S.acceptanceId?data.items.find(i=>i.model.id===S.acceptanceId||i.file===S.acceptanceId):visible.find(i=>i.model.id==='member-permissions')??visible[0];
+ const rail=`<aside class="acceptance-list"><h2>${icon('file-text')} 需求与规划</h2><form id="acceptance-search"><input name="query" aria-label="搜索需求" placeholder="搜索需求…" title="按标题或关键词搜索" value="${esc(S.acceptanceQuery??'')}"><button type="submit" class="btn icon" aria-label="搜索需求">${icon('magnifying-glass')}</button></form>${dropdown('acceptance-status','需求状态',[{value:'',label:'全部状态'},...['pending','active','completed'].map(value=>({value,label:names[value]}))],S.acceptanceStatus??'')}<nav aria-label="需求列表">${visible.map(i=>`<button class="requirement-row ${selected===i?'active':''}" data-action="acceptance-go" ${attr('id',i.model.id)}><span>${icon(i.model.title.includes('版本规划')?'stack':'file-text')}<strong>${esc(i.model.title)}</strong>${badge(i.effectiveStatus,i.model.title.includes('版本规划')?'规划':undefined)}</span><small>${i.model.title.includes('版本规划')?'遗留项与版本安排':i.passed+'/'+i.criteria.length+' 项标准通过'}</small></button>`).join('')||'<p class="muted">暂无匹配需求</p>'}</nav></aside>`;
+ if(!selected)return `<div class="acceptance-page"><div class="acceptance-workspace">${rail}<article class="acceptance-reader">${empty('尚无需求','通过 Agent / CLI 维护需求、设计和每轮实测记录。')}</article></div></div>`;
+ const {model:m,criteria}=selected,runs=m.runs?.run??[],round=runs.find(r=>r.id===S.acceptanceRun)??runs.at(-1),tab=S.acceptanceTab||'design',mode=S.acceptanceReportView||'report';
+ const panel=(name,label,file='')=>action(label,'acceptance-panel',`${attr('panel',name)} ${attr('file',file)}`);
+ const evidence=(e,run='')=>action(esc(e.title)+' ↗','acceptance-panel',`${attr('panel','evidence')} ${attr('file',e.file)} ${attr('run',run)}`);
+ const reportUrl=(r,file)=>`/api/projects/${encodeURIComponent(S.projectId)}/acceptance/report/${encodeURIComponent(m.id)}/${encodeURIComponent(r.id)}/${file.split('/').map(encodeURIComponent).join('/')}`;
+ const exportUrl=r=>`/api/projects/${encodeURIComponent(S.projectId)}/acceptance/export?id=${encodeURIComponent(m.id)}&run=${encodeURIComponent(r.id)}`;
+ const card=(title,glyph,body)=>`<section class="evolution-context-card"><h3>${icon(glyph)} ${title}</h3>${body}</section>`;
+ const planOverlay=S.acceptancePanel==='original'?`<div class="maintenance-backdrop" data-action="acceptance-panel" data-panel=""></div><aside class="maintenance-detail acceptance-drawer" role="dialog" aria-modal="true" aria-label="版本规划原文" tabindex="-1"><div class="decision-drawer-bar"><strong>版本规划原文</strong>${action('关闭','acceptance-panel',attr('panel',''),'small')}</div><div class="decision-drawer-body">${markdown(selected.content,selected.file,S.projectId)}</div></aside>`:'';
+ if(m.title.includes('版本规划'))return `<div class="acceptance-page ${S.acceptanceId?'has-selection':''}"><div class="acceptance-workspace">${rail}<article class="acceptance-reader">${action('← 需求列表','acceptance-back','','text acceptance-mobile-back')}<div class="requirement-top"><div class="requirement-heading"><h1>${esc(m.title)}</h1>${badge('pending','版本规划')}${panel('original','查看原始文件 ↗')}</div></div><div class="requirement-body design-body">${markdown(selected.content,selected.file,S.projectId)}</div></article><aside class="evolution-inspector">${card('关联需求','link',data.items.filter(i=>i!==selected&&selected.content.includes(i.file.split('/').pop())).map(i=>action(esc(i.model.title)+' →','acceptance-go',attr('id',i.model.id),'text context-link')).join('')||'<p class="muted">暂无明确关联</p>')}</aside></div>${planOverlay}</div>`;
+ const cases=round?.cases?.case??[],counts={};for(const c of roundResults(round))counts[c.status]=(counts[c.status]??0)+1;
+ const caseCount=(cases.length?'用例':'标准')+' · '+`${counts.passed??0} 通过 / ${counts.failed??0} 失败 / ${counts.untested??0} 未执行 / ${counts.na??0} 不适用`;
+ const completion=selected.completionChecks??[];
+ const checklist=`<details class="completion-checks"><summary>${icon(completion.length?'warning-circle':'check-circle')} ${completion.length?'完成条件尚缺 '+completion.length+' 项':'完成条件记录已齐全'}</summary><p class="muted small">校验记录和证据的一致性，实际执行由执行者与审核者负责。</p><ul>${completion.map(c=>`<li><strong>${esc(c.title)}</strong>：${esc(c.reason)}</li>`).join('')}</ul></details>`;
+ const heading=`<div class="requirement-top"><div class="requirement-heading"><h1>${esc(m.title)}</h1><div class="requirement-states">${badge(selected.effectiveStatus,selected.effectiveStatus==='completed'?'需求已完成':undefined)}${m.review?.status==='passed'?badge('passed',completion.length?'审核已记录':'验证通过'):badge('pending','待审核')}${badge(m.closure?.mergeCommit?'passed':'blocked',m.closure?.mergeCommit?'已合入':'待合入')}</div>${panel('original',icon('file-text')+' 查看原始文件 ↗')}</div><details class="requirement-metadata"><summary title="确认日期、完成日期、代码与分支">详情 ⓘ</summary><div class="requirement-meta"><span>${icon('calendar-check')} 确认 ${esc(m.design?.confirmedAt??'未记录')}</span><span>${icon('calendar')} 完成 ${esc(m.closure?.completedAt??'未记录')}</span><span>${icon('code')} 代码 ${esc(m.version||'未记录')}</span><span>${icon('git-branch')} ${esc(round?.branch??m.development?.entry?.at(-1)?.branch??'分支未记录')}</span></div></details><nav class="requirement-tabs" aria-label="需求内容">${[['design','需求设计'],['report','实测报告'],['delivery','审核与交付']].map(([key,label])=>action(label,'acceptance-tab',attr('tab',key),tab===key?'active':'')).join('')}</nav></div>`;
+ const systemFile=m.closure?.documents?.document?.[0]?.file??'';
+ const source=(file,title)=>action(esc(title??file)+' ↗','system-document',attr('file',file),'text context-link');
+ const relationCards=card('相关内容','link',`${tab==='design'?`<div class="context-item"><strong>实测报告</strong><small>${round?esc(round.title??round.id)+' · '+esc(caseCount):'尚无实测'}</small>${tabAction('打开完整报告 →','report')}</div>`:`<div class="context-item"><strong>需求设计</strong>${tabAction('返回 '+esc(m.title)+' →','design')}</div>`}<div class="context-item"><strong>当前系统说明</strong><small>系统现状</small>${source(systemFile,'查看当前系统说明 →')}</div><div class="context-item"><strong>相关决定</strong>${selected.decisionDetails.map(d=>d.exists?action(esc(d.title)+' →','acceptance-decision',attr('file',d.file),'text context-link'):`<small>未找到：${esc(d.file)}</small>`).join('')||'<small>暂无关联决定</small>'}</div>${m.closure?.planningFile?`<div class="context-item"><strong>后续与规划</strong>${action('版本规划 →','document',`${attr('file',m.closure.planningFile)} ${attr('project',S.projectId)}`,'text context-link')}</div>`:''}`);
+ const assets=round?.bundle?.files?.asset??[],photos=assets.filter(a=>/\.(png|jpe?g|webp|svg)$/i.test(a.file));
+ const roundCard=card('历史轮次','clock-counter-clockwise',`<nav aria-label="验证轮次">${runs.slice(-2).map((r,i)=>`<button class="round-row ${r===round?'active':''}" data-action="acceptance-run" ${attr('run',r.id)}><strong>${esc(r.title??r.id)}</strong><small>${roundResults(r).filter(c=>c.status==='passed').length} 通过${roundResults(r).some(c=>c.status==='failed')?' · 有失败':''}</small></button>`).join('')}</nav>${runs.length>2?`<details><summary>更早的 ${runs.length-2} 轮记录</summary>${runs.slice(0,-2).map(r=>action(esc(r.title??r.id),'acceptance-run',attr('run',r.id),'text doc-link')).join('')}</details>`:''}<p class="muted small">HTML、图片和附件按轮独立留存，可随时回溯与对比。</p>`);
+ const filesCard=card('本轮证据','folder',`<div class="context-file">${icon('file-html')} ${round?.reportFile?evidence({title:'report.html',file:round.reportFile},round.id):'无完整报告'}</div><div class="context-file">${icon('image')} 截图 ${photos.length} 张</div><div class="context-file">${icon('files')} 其他附件 ${Math.max(0,assets.length-photos.length-(round?.reportFile?1:0))} 份</div>${action('查看全部文件 →','acceptance-report-view',attr('mode','evidence'),'text context-link')}`);
+ const inspector=`<aside class="evolution-inspector">${relationCards}${tab==='report'?filesCard+roundCard:card('验证与交付','clipboard-text',`<p>${selected.passed}/${criteria.length} 项标准通过</p>${checklist}${tabAction('查看审核与交付 →','delivery')}`)}${tab==='design'&&m.prototypeFile?card('设置页面（原型）','image',`${photos[0]?`<button class="prototype-thumb text" data-action="acceptance-panel" data-panel="evidence" ${attr('file',m.prototypeFile)}><img src="${esc(reportUrl(round,photos.find(p=>p.file.endsWith('member-retest.jpg'))?.file??photos[0].file))}" alt="设置页面交互原型"></button>`:''}${panel('evidence','查看原型 →',m.prototypeFile)}<p class="muted small">原型单独留存，归档不改原型位置。</p>`):''}</aside>`;
+ const section=(title,glyph,body)=>`<section class="design-section"><h2>${icon(glyph)} ${title}</h2>${body}</section>`;
+ const text=(value,fallback='尚未记录')=>markdown(typeof value==='string'?value:fallback,selected.file,S.projectId);
+ let content='';
+ if(tab==='design'){
+  const d=m.design;
+  content=`<div class="requirement-body design-body">${section('要解决的问题','target',text(d?.problem,m.description))}${d?section('规则与边界','list-bullets',text(d.rules))+section('改动范围','stack',text(d.scope))+section('不做什么','prohibit',text(d.nonGoals)):text(selected.content.replace(/<!-- awb-acceptance:start -->[\s\S]*?<!-- awb-acceptance:end -->/g,''))}${section('验收标准','check-square',`<ol class="standard-list">${criteria.map((c,i)=>`<li><span class="standard-number">${i+1}</span><span>${esc(c.text)}</span>${action('查看用例 →','acceptance-report-view',attr('mode','cases'),'text small')}</li>`).join('')}</ol>`)}${section('待确认','question',text(d?.pending,'原文未独立记录'))}<details class="development-history" open><summary>${icon('code')} 开发记录 · ${m.development?.entry?.length??0} 轮</summary>${(m.development?.entry??[]).map(e=>`<article><div><time>${esc(e.at??'')}</time><code>${esc(e.commit??'未记录提交')}</code><small>${esc(e.branch??'')}</small></div><strong>${esc(e.summary??'')}</strong><p>${esc(e.tests??'')}${e.remaining?' · '+esc(e.remaining):''}</p></article>`).join('')||'<p class="muted">原文尚未提供逐轮开发记录。</p>'}</details></div>`;
+ }
+ if(tab==='report'){
+  const toolbar=round?`<div class="report-toolbar"><div class="round-title">${icon('clock-counter-clockwise')} ${esc(round.title??round.id)}</div><code>${esc(round.version)}</code><div class="report-actions">${round.reportFile&&round.bundle?`<a class="btn small" href="${esc(reportUrl(round,round.reportFile))}" target="_blank" rel="noopener">${icon('arrow-square-out')} 独立打开</a>${action(icon('arrows-out')+' 全屏阅读','report-fullscreen','','small')}<a class="btn small" href="${esc(exportUrl(round))}">${icon('download-simple')} 下载报告与附件</a>`:''}</div></div><div class="report-summary">${icon(counts.failed?'warning-circle':'check-circle')} 本轮 · ${esc(caseCount)}</div><nav class="report-views" aria-label="实测报告内容">${[['report','完整报告'],['cases','详细用例'],['evidence','截图与附件']].map(([key,label])=>action(label,'acceptance-report-view',attr('mode',key),mode===key?'active':'')).join('')}</nav>`:'';
+  let reportBody=empty('尚无验证轮次','失败、未执行与不适用均保留，不推测为通过。');
+  if(round&&mode==='report')reportBody=round.reportFile&&round.bundle?`<div class="report-stage"><div class="report-file-bar">${icon('file-html')} report.html · ${esc(round.title??round.id)}归档版本</div><iframe class="evolution-report" sandbox="allow-scripts" title="完整实测报告" src="${esc(reportUrl(round,round.reportFile))}"></iframe></div>`:`<div class="report-empty">${empty('本轮未留存完整报告','可通过详细用例与附件继续阅读原记录；不会用当前文件替代历史报告。')}${runs.filter(r=>r.reportFile&&r.bundle).slice(-1).map(r=>action('查看本需求的完整报告：'+esc(r.title??r.id),'acceptance-run',attr('run',r.id),'small')).join('')}${data.items.filter(i=>i!==selected&&(i.model.runs?.run??[]).some(r=>r.reportFile&&r.bundle)).slice(0,3).map(i=>action('查看完整报告实例：'+esc(i.model.title),'acceptance-go',attr('id',i.model.id)+' '+attr('tab','report'),'small')).join('')}${selected.warnings.map(w=>`<p class="notice warning">${esc(w)}</p>`).join('')}</div>`;
+  if(round&&mode==='cases')reportBody=`<div class="report-content-scroll"><div class="case-filters">${dropdown('acceptance-role','用例角色',[{value:'',label:'全部角色'},...[...new Set(cases.map(c=>c.role).filter(Boolean))].map(value=>({value,label:value}))],S.acceptanceRole??'')}${dropdown('acceptance-device','用例设备',[{value:'',label:'全部设备'},...[...new Set(cases.map(c=>c.device).filter(Boolean))].map(value=>({value,label:value}))],S.acceptanceDevice??'')}</div>${!cases.length?'<p class="muted small">本轮仅记录标准级结果，未记录逐步用例。</p>':''}${(cases.length?cases:(round.results?.result??[]).map(r=>({...r,title:r.standard??criteria.find(c=>c.id===r.criterionId)?.text??r.criterionId}))).filter(c=>(!S.acceptanceRole||c.role===S.acceptanceRole)&&(!S.acceptanceDevice||c.device===S.acceptanceDevice)).map(c=>`<details class="evolution-record case-record"><summary><strong>${esc(c.title)}</strong>${badge(c.status)}<small>${esc(c.role??'')} · ${esc(c.device??'')}</small></summary>${c.reason?`<p>${esc(c.reason)}</p>`:''}<ol>${(c.steps?.step??[]).map(step=>`<li><strong>${esc(step.text)}</strong><p>预期：${esc(step.expected??'未记录')}</p><p>实际：${esc(step.actual??'未记录')}</p></li>`).join('')}</ol><div>${(c.evidenceList?.evidence??[]).map(e=>evidence(e,round.id)).join(' ')}</div></details>`).join('')||'<p class="muted">暂无匹配用例</p>'}</div>`;
+  if(round&&mode==='evidence')reportBody=`<div class="report-content-scroll"><h2>截图与附件 · ${assets.length} 个文件</h2><div class="evidence-gallery">${assets.map(a=>`<article class="evidence-card">${photos.includes(a)?`<button class="text" data-action="acceptance-panel" data-panel="evidence" ${attr('run',round.id)} ${attr('file',a.file)}><img loading="lazy" src="${esc(reportUrl(round,a.file))}" alt="${esc(a.file.split('/').pop())}"></button>`:''}${evidence({title:a.file.split('/').pop(),file:a.file},round.id)}<small>${Math.ceil(a.size/1024)} KB</small><details><summary>校验信息</summary><small>SHA256 ${esc(a.hash)}</small></details></article>`).join('')}</div></div>`;
+  content=`<div class="requirement-body report-body">${toolbar}${reportBody}</div>`;
+ }
+ if(tab==='delivery'){
+  const review=m.review??{},issues=review.issues?.issue??[],closure=m.closure??{};
+  content=`<div class="requirement-body delivery-body">${section('代码审核','clipboard-text',`<div class="review-verdict">${badge(review.status??'pending',review.status==='passed'?'审核通过':'待审核')}<strong>${esc(review.reviewer??'审核者未记录')}</strong><code>${esc(review.version??'')}</code></div><p>${esc(review.summary??'尚未记录审核结论')}</p><p class="muted small">${esc(review.prescreen??'预筛情况未记录')}</p>${issues.length?`<table class="table"><thead><tr><th>级别</th><th>问题与位置</th><th>处理与复审</th></tr></thead><tbody>${issues.map(i=>`<tr><td>${badge(i.severity==='low'?'blocked':'stale',({low:'低',medium:'中',high:'高'})[i.severity]??i.severity)}</td><td><strong>${esc(i.summary??i.title??'')}</strong><small>${esc(i.file??'')}${i.line?':'+esc(i.line):''}</small></td><td>${esc(i.resolution??i.status??'未记录')}</td></tr>`).join('')}</tbody></table>`:''}`)}${section('文档同步','files',closure.documents?.document?.length?`<ul>${closure.documents.document.map(d=>`<li>${source(d.file)} ${badge(d.status==='synced'?'passed':'pending',d.status==='synced'?'已记录同步':'待同步')}</li>`).join('')}</ul>`:text(closure.documents?.reason??(typeof closure.documents==='string'?closure.documents:undefined)))}${section('交付与后续','flag',`<p>${esc(m.delivery??'尚未记录')}</p><dl class="delivery-facts"><dt>合并提交</dt><dd>${esc(closure.mergeCommit??'尚未记录实际合并提交')}</dd><dt>上线情况</dt><dd>${esc(closure.release??'未记录')}</dd><dt>设计偏离</dt><dd>${esc(closure.deviation??'未记录')}</dd><dt>设置与进程</dt><dd>${esc(closure.cleanup?.summary??closure.cleanup?.reason??(typeof closure.cleanup==='string'?closure.cleanup:'未记录'))}</dd><dt>外部残留</dt><dd>${esc(closure.externalResidual??'未记录')}</dd></dl>`)}${checklist}${m.reviewHistory?.entry?.length?`<details class="development-history"><summary>历次审核结论 · ${m.reviewHistory.entry.length} 次</summary>${m.reviewHistory.entry.map(r=>`<p>${esc(r.reviewer??'')} · ${esc(r.version??'')} · ${esc(r.summary??'')}</p>`).join('')}</details>`:''}</div>`;
+ }
+ let overlay='';
+ if(S.acceptancePanel){let body='',title='';
+  if(S.acceptancePanel==='original'){title='需求原文';body=markdown(selected.content,selected.file,S.projectId);}
+  if(S.acceptancePanel==='history'){title='验证历史';body=runs.map(r=>`<section class="verification-round"><h2>${esc(r.title??r.id)}</h2><p>${esc(r.at)} · ${esc(r.version)}</p>${(r.results?.result??[]).map(v=>`<p>${esc(v.standard)} ${badge(v.status)}</p>`).join('')}</section>`).join('');}
+  if(S.acceptancePanel==='evidence'){
+   title='证据与原型';const chosen=round?.bundle?.files?.asset?.some(a=>a.file===S.acceptanceEvidence)?round:null;
+   const url=chosen?reportUrl(chosen,S.acceptanceEvidence):`/api/projects/${encodeURIComponent(S.projectId)}/acceptance/evidence?id=${encodeURIComponent(m.id)}&file=${encodeURIComponent(S.acceptanceEvidence)}`;
+   const index=photos.findIndex(a=>a.file===S.acceptanceEvidence);body=`<p class="path-line">${esc(S.acceptanceEvidence)}</p>${index>=0?`<div class="row wrap">${index>0?evidence({title:'上一张',file:photos[index-1].file},round.id):''}<span>${index+1} / ${photos.length}</span>${index<photos.length-1?evidence({title:'下一张',file:photos[index+1].file},round.id):''}</div>`:''}<iframe class="acceptance-evidence" sandbox="allow-scripts" title="证据预览" src="${esc(url)}"></iframe><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">打开原始文件 ↗</a>`;
+  }
+  overlay=`<div class="maintenance-backdrop" data-action="acceptance-panel" data-panel=""></div><aside class="maintenance-detail acceptance-drawer" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1"><div class="decision-drawer-bar"><strong>${title}</strong>${action('关闭','acceptance-panel',attr('panel',''),'small')}</div><div class="decision-drawer-body">${body}</div></aside>`;
+ }
+ return `<div class="acceptance-page ${S.acceptanceId?'has-selection':''} ${tab==='report'?'report-page':''}"><div class="acceptance-workspace">${rail}<article class="acceptance-reader">${action('← 需求列表','acceptance-back','','text acceptance-mobile-back')}${heading}${content}</article>${inspector}</div>${overlay}</div>`;
 }

@@ -35,7 +35,7 @@ const fill = (name,value) => dialog().locator(`[name="${name}"]`).fill(value);
 const submit = () => dialog().locator('button[type=submit]').click();
 const close = async () => { await dialog().locator('[data-action=close]').first().click(); await dialog().waitFor({state:'hidden'}); };
 const closeChange = async () => { if (await page.locator('.change-detail').count()) { await page.locator('.change-detail [data-action=change-close]').click(); await page.locator('.change-detail').waitFor({state:'hidden'}); } };
-const openTab = async view => { await closeChange(); await page.locator(`.tabs [data-view=${view}]`).click(); await page.waitForTimeout(150); };
+const openTab = async view => { await closeChange(); if(view==='journal'){await page.locator('.tabs [data-view=acceptance]').click();await page.locator('.evolution-nav [data-view=journal]').first().click();}else await page.locator(`.tabs [data-view=${view}]`).click(); await page.waitForTimeout(150); };
 const waitFormClosed = async () => dialog().waitFor({state:'hidden',timeout:15000});
 const noAuthoring = async () => assert.equal(await page.locator('[data-action=new-change],[data-action=new-proposal],[data-action=edit-proposal],[data-action=add-journal]').count(),0);
 

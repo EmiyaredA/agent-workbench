@@ -6,6 +6,12 @@
     <id>permissions-round-1</id>
     <at>2026-11-26T08:00:00+08:00</at>
     <version>实际被测代码版本</version>
+    <branch>实际被测分支</branch>
+    <environment>设备、角色、服务地址与隔离环境</environment>
+    <preparation>测试数据来源与准备</preparation>
+    <reportRoot>cmd/.playwright-mcp/2026-11-26-member</reportRoot>
+    <reportFile>cmd/.playwright-mcp/2026-11-26-member/report.html</reportFile>
+    <cases><case><id>member-write</id><criterionId>member-readonly</criterionId><title>成员写入被拒绝</title><role>普通成员</role><device>desktop</device><status>passed</status><steps><step><text>从页面点击保存并核对持久状态</text><expected>403，状态不变</expected><actual>填写实测结果</actual></step></steps></case></cases>
     <results><result>
       <criterionId>member-readonly</criterionId>
       <standard>普通成员无法修改配置</standard>

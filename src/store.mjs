@@ -145,6 +145,7 @@ export class Workbench {
     };
     for (const file of project.ruleFiles) if (exists(path.join(project.root,file))) found.add(file);
     for (const file of project.referenceFiles ?? []) if (exists(path.join(project.root,file))) found.add(file);
+    if(id!=='global')for(const file of projectLayout.systemFiles)if(exists(path.join(project.root,file)))found.add(file);
     if (id !== 'global') for (const dir of [...project.ruleRoots, projectLayout.journalDir, projectLayout.decisionDir,...projectLayout.requirementRoots]) walk(dir);
     if (limited || found.size >= 1000) warnings.push({ message: '固定来源扫描达到数量或深度上限，结果可能不完整' });
     const docs = [];

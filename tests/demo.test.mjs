@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Workbench } from '../src/store.mjs';
+import { Acceptance } from '../src/acceptance.mjs';
 import { seedDemo } from '../src/demo.mjs';
 import { demoProjects } from '../src/demo-data.mjs';
 import { fixture } from './helpers.mjs';
@@ -64,9 +65,38 @@ test('decision-centered demo has explicit, topic-specific links and readable com
       if(note.status==='rejected')assert.ok(note.rejectionReason && !note.rejectionReason.includes('undefined'));
     }
   }
-  assert.equal(notes,27);
+  assert.equal(notes,29);
   const work=store.registry.projects.find(p=>p.name==='agent-workbench');const data=store.maintenance(work.id);
   const directory=data.entries.find(e=>e.title==='约束改为可折叠的真实目录树');
   assert.deepEqual(directory.links.filter(link=>data.notes.some(note=>note.file===link.file)).map(link=>link.title),['按真实目录展示约束']);
   const note=data.notes.find(n=>n.title==='同一批决策提供四种阅读视图');assert.ok(note.alternatives.length>=2);assert.equal(note.status,'implemented');
+});
+
+test('rich evolution example has a complete reviewable lifecycle and independent image/report evidence',t=>{
+ const f=fixture(t),store=new Workbench(path.join(f.root,'rich-demo'));seedDemo(store);
+ const p=store.registry.projects.find(p=>p.name==='agent-workbench');
+ const service=new Acceptance(store),item=service.read(p.id,'member-permissions');
+ assert.equal(item.effectiveStatus,'completed');assert.equal(item.passed,4);assert.deepEqual(item.completionChecks,[]);
+ const rounds=item.model.runs.run.slice(-2),counts=round=>['passed','failed','untested','na'].map(status=>round.cases.case.filter(c=>c.status===status).length);
+ assert.deepEqual(counts(rounds[0]),[8,1,1,2]);assert.deepEqual(counts(rounds[1]),[10,0,0,2]);
+ assert.notEqual(rounds[0].bundle.root,rounds[1].bundle.root);
+ for(const round of rounds){const report=service.resource(p.id,item.model.id,round.id,round.reportFile);assert.match(report.data.toString(),/共 12 条/);const images=round.bundle.files.asset.filter(a=>a.file.endsWith('.jpg'));assert.equal(images.length,7);for(const image of images){const bytes=service.resource(p.id,item.model.id,round.id,image.file).data;assert.equal(bytes[0],255);assert.equal(bytes[1],216);}}
+ assert.ok(store.project(p.id).referenceFiles.includes('docs/参考/权限接口契约.md'));
+ assert.ok(fs.readFileSync(path.join(p.root,item.model.closure.planning.file),'utf8').includes('UI-LOW-1'));
+ const before=fs.readFileSync(path.join(p.root,item.file),'utf8');seedDemo(store);assert.equal(fs.readFileSync(path.join(p.root,item.file),'utf8'),before);
+});
+
+test('configuration example retains old rounds and appends an archived executable-fixture report once',t=>{
+ const f=fixture(t),store=new Workbench(path.join(f.root,'migration-demo'));seedDemo(store);
+ const p=store.registry.projects.find(p=>p.name==='agent-workbench'),service=new Acceptance(store);
+ const item=service.read(p.id,'config-migration'),round=item.model.runs.run.at(-1);
+ assert.equal(round.id,'config-report-v2');assert.equal(round.cases.case.length,3);
+ assert.ok(round.cases.case.every(c=>c.status==='passed'));
+ assert.ok(item.model.runs.run.some(r=>r.id==='rich-config-check'));
+ const html=service.resource(p.id,item.model.id,round.id,round.reportFile).data.toString();
+ assert.match(html,/3 \/ 3 项检查通过/);assert.match(html,/截图不适用/);
+ for(const c of round.cases.case)assert.match(service.resource(p.id,item.model.id,round.id,c.evidenceList.evidence[0].file).data.toString(),/结果：passed/);
+ assert.equal(round.bundle.files.asset.length,6);
+ const before=fs.readFileSync(path.join(p.root,item.file),'utf8');seedDemo(store);
+ assert.equal(fs.readFileSync(path.join(p.root,item.file),'utf8'),before);
 });

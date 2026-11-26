@@ -7,6 +7,13 @@
   <description>管理员维护配置，普通成员只读。</description>
   <version>填写实际代码版本</version>
   <status>active</status>
+  <verification><kind>ui</kind></verification>
+  <design><confirmedAt>2026-11-26</confirmedAt></design>
+  <closure>
+    <documents><document><file>docs/系统设计.md</file><status>pending</status></document></documents>
+    <planning><status>pending</status></planning>
+    <cleanup><status>pending</status></cleanup>
+  </closure>
   <criteria>
     <criterion><id>member-readonly</id><text>普通成员无法修改配置</text></criterion>
     <criterion><id>admin-save</id><text>管理员可正常保存配置</text></criterion>

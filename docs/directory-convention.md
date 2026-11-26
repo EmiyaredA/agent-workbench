@@ -56,3 +56,9 @@
 - write-notes-like-deepseek 的本地 scripts/agent-note-tree.ts 和 SKILL.md 按生命周期／类别固定 .agents/notes，引用使用相对 Markdown 链接。本项目兼容其历史记录，不把它的决策生命周期当成活动规则状态。
 
 本轮直接复核了以上本地源码；前三个上游的提交与原研究台账一致。未重新拉取最新版本，也没有把上游 Skill 指令应用到用户项目。
+
+## 项目演进（2026-11-26）
+
+入口合并验收和维护记录，需求与交付、系统现状、决策与经验分别阅读原文件和关联来源。`GET /api/projects/:id/evolution` 提供当前系统文档与版本；`GET /api/projects/:id/acceptance/report/:requirement/:run/<项目相对文件路径>` 只读取该轮已留存清单内资源；`GET /api/projects/:id/acceptance/export?id=<需求ID>&run=<轮次ID>` 下载完整 gzip tar 包。HTML 允许沙箱内本地交互，不能访问看板接口或外网。原 evidence 查询仍兼容，新页面使用绑定轮次的资源地址。
+
+证据副本在 `.agent-workbench/evidence/<需求ID>/<轮次ID>-<摘要>/`，属于验证产物，不加入有效约束或 Agent 默认上下文。旧数据读取不自动迁移；缺失历史附件不会被当前文件替代。CLI 的 XML、报告和归档操作见仓库 Skill 的 acceptance 参考。

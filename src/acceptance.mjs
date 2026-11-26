@@ -4,6 +4,8 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { XMLParser, XMLBuilder, XMLValidator } from "fast-xml-parser";
 import { atomic, exclusive } from "./io.mjs";
+import { completionChecks } from "./completion.mjs";
+import { captureRun, bundleAsset, exportRun } from "./evidence.mjs";
 import { markdownLinks } from "./maintenance.mjs";
 
 const digest = (text) => createHash("sha256").update(text).digest("hex");
@@ -17,7 +19,7 @@ const arrayTags = new Set([
   "evidence",
   "decision",
   "operation",
-  "source",
+  "source", "asset", "case", "step", "issue", "entry", "document",
 ]);
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -71,7 +73,7 @@ export function parseAcceptanceXML(xml) {
     "delivery",
     "prototypeFile",
     "decisions",
-    "operations",
+    "operations", "design", "development", "closure", "reviewHistory", "verification",
   ]);
   for (const key of Object.keys(parsed.acceptance))
     if (!fields.has(key)) fail("不支持的验收字段 " + key);
@@ -120,6 +122,21 @@ function validate(model) {
       !Number.isFinite(Date.parse(run.at))
     )
       fail("验证时间须为 ISO 日期时间");
+    if(run.bundle){
+      if(!new RegExp('^\\.agent-workbench/evidence/'+model.id+'/'+run.id+'-[a-f0-9]{16}$').test(run.bundle.root))fail('证据包路径无效');
+      for(const a of list(run.bundle.files?.asset)){relative(a.file);if(!/^[a-f0-9]{64}$/.test(a.hash))fail('证据清单 hash 无效');}
+    }
+    if(run.reportFile) relative(run.reportFile);
+    if(run.reportRoot) relative(run.reportRoot);
+    for(const c of list(run.cases?.case)){
+      if(!validId(c.id) || !validId(c.criterionId))fail("用例必须有有效 id 并关联当前标准");
+      text(c.title,"用例标题");
+      if(!["passed","failed","untested","blocked","na"].includes(c.status))fail("用例状态无效");
+      if(["na","blocked"].includes(c.status))text(c.reason,"用例原因");
+      for(const e of list(c.evidenceList?.evidence))relative(e.file);
+    }
+    const caseIds=new Set();
+    for(const c of list(run.cases?.case)){if(caseIds.has(c.id))fail("用例 id 重复");caseIds.add(c.id);}
     const seen = new Set();
     for (const r of list(run.results?.result)) {
       if (!validId(r.criterionId) || seen.has(r.criterionId))
@@ -162,7 +179,7 @@ function validate(model) {
     fail("完成需求前须有对应版本的审核结论");
   return model;
 }
-function body(model) {
+export function body(model) {
   const rows = list(model.criteria?.criterion)
     .map((c) => `| ${cell(c.id)} | ${cell(c.text)} |`)
     .join("\n");
@@ -259,7 +276,7 @@ export class Acceptance {
         id: "legacy-" + digest(file).slice(0, 16),
         title: content.match(/^# (.+)$/m)?.[1] ?? path.basename(file),
         version: "",
-        status: "pending",
+        status: /(?:^|\n)(?:>\s*-\s*)?状态[：:]\s*已完成/.test(content)?'completed':/(?:^|\n)状态[：:]\s*可以开发/.test(content)?'active':/(?:^|\n)状态[：:]\s*待确认/.test(content)?'pending':'unknown',
         criteria: {
           criterion: standards
             .split("\n")
@@ -327,14 +344,21 @@ export class Acceptance {
       ),
     ];
     const catalog = this.store.catalog(id);
+    const completion = completionChecks(model,{
+      asset:(run,file)=>bundleAsset(this.store,this.project(id),run,file),
+      document:file=>digest(this.store.text(this.store.safe(this.project(id),relative(file),false))??fail('文件不存在')),
+      documentContent:file=>this.store.text(this.store.safe(this.project(id),relative(file),false)),
+      snapshot:()=>currentSnapshot,
+    });
     return {
       file,
       content,
       hash: digest(content),
       model,
+      completionChecks: completion,
       effectiveStatus:
-        model.status === "completed" &&
-        criteria.some((c) => !["passed", "na"].includes(c.status))
+        blocks.length>0 && model.status === "completed" &&
+        (completion.length>0 || criteria.some((c) => !["passed", "na"].includes(c.status)))
           ? "active"
           : model.status,
       decisionDetails: [...new Set(decisions)].map((file) => ({
@@ -346,7 +370,8 @@ export class Acceptance {
       criteria,
       decisions: [...new Set(decisions)],
       warnings: [
-        ...list(model.runs?.run).flatMap((run) =>
+        ...list(model.runs?.run).flatMap(run => run.bundle ? list(run.bundle.files?.asset).flatMap(a=>{try{bundleAsset(this.store,this.project(id),run,a.file);return [];}catch(e){return [e.message];}}) : ["旧轮次尚未归档证据包："+run.id]),
+        ...list(model.runs?.run).filter(run=>!run.bundle).flatMap((run) =>
           list(run.results?.result).flatMap((result) =>
             list(result.evidenceList?.evidence).flatMap((evidence) => {
               try {
@@ -356,7 +381,7 @@ export class Acceptance {
                   false,
                 );
                 const stat = fs.statSync(target);
-                if (stat.size > 5_000_000)
+                if (stat.size > 20_000_000)
                   return ["证据超过预览上限：" + evidence.file];
                 return evidence.hash &&
                   digest(fs.readFileSync(target)) !== evidence.hash
@@ -466,6 +491,13 @@ export class Acceptance {
         if (old && !previous.legacy && old.id !== model.id)
           fail("需求 id 不可修改");
       }
+      if(old?.development){
+        if(!model.development)model.development=structuredClone(old.development);
+        const previousEntries=list(old.development.entry),entries=list(model.development.entry);
+        if(previousEntries.some((e,i)=>JSON.stringify(e)!==JSON.stringify(entries[i])))fail("历史开发记录不可改写，请追加记录");
+      }
+      model.reviewHistory={entry:structuredClone(list(old?.reviewHistory?.entry))};
+      if(old?.review && JSON.stringify(old.review)!==JSON.stringify(model.review))model.reviewHistory.entry.push({...old.review,at:new Date().toISOString()});
       for (const run of list(model.runs?.run))
         if (!list(old?.runs?.run).some((r) => r.id === run.id)) {
           for (const result of list(run.results?.result))
@@ -476,6 +508,7 @@ export class Acceptance {
               )
             )
               fail("新增结果必须引用当前标准和原文");
+          for(const c of list(run.cases?.case))if(!list(model.criteria?.criterion).some(v=>v.id===c.criterionId))fail('新增用例必须关联当前验收标准');
           run.snapshot = this.snapshot(id);
           for (const result of list(run.results?.result))
             for (const evidence of list(result.evidenceList?.evidence)) {
@@ -490,8 +523,8 @@ export class Acceptance {
               } catch {
                 fail("证据文件不存在：" + evidence.file);
               }
-              if (!stat.isFile() || stat.size > 5_000_000)
-                fail("证据须为 5 MB 内文件");
+              if (!stat.isFile() || stat.size > 20_000_000)
+                fail("证据须为 20 MB 内文件");
               evidence.hash = digest(fs.readFileSync(target));
             }
           for (const source of list(run.sources?.source))
@@ -501,6 +534,16 @@ export class Acceptance {
               ) ?? fail("源码文件不存在"),
             );
         }
+      if(!append && input.closure){
+        const stamp=record=>{
+          relative(record.file);if(record.file===file)fail('同步文档或版本规划不能引用需求自身');
+          const content=this.store.text(this.store.safe(this.project(id),record.file,false));
+          if(content===null)fail('交付引用文件不存在：'+record.file);
+          if(!record.hash)record.hash=digest(content);
+        };
+        for(const d of list(model.closure?.documents?.document))if(d.status==='synced')stamp(d);
+        if(model.closure?.planning?.status==='recorded')stamp(model.closure.planning);
+      }
       validate(model);
       const all = this.list(id);
       if (
@@ -518,55 +561,40 @@ export class Acceptance {
           ? original.replace(managed, () => body(model))
           : original.trimEnd() + "\n\n" + body(model) + "\n";
       if (Buffer.byteLength(updated) > 1_000_000) fail("需求文档超过 1 MB");
-      if (model.status === "completed") {
-        const statuses = list(model.criteria.criterion).map((c) =>
-          list(model.runs.run)
-            .slice()
-            .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-            .flatMap((r) =>
-              list(r.results?.result).map((result) => ({
-                ...result,
-                version: r.version,
-                snapshot: r.snapshot,
-                sources: list(r.sources?.source),
-              })),
-            )
-            .filter((r) => r.criterionId === c.id)
-            .at(-1),
-        );
-        if (
-          statuses.some(
-            (result) =>
-              result &&
-              ((result.snapshot && result.snapshot !== this.snapshot(id)) ||
-                result.sources.some(
-                  (source) =>
-                    digest(
-                      this.store.text(
-                        this.store.safe(this.project(id), source.file, false),
-                      ) ?? "",
-                    ) !== source.hash,
-                )),
-          )
-        )
-          fail("源码已变化，请复测后再标记完成");
-        if (
-          statuses.some(
-            (r, i) =>
-              !r ||
-              !["passed", "na"].includes(r.status) ||
-              r.version !== model.version ||
-              r.standard !== model.criteria.criterion[i].text,
-          )
-        )
-          fail("仍有未通过或待复核的验收标准");
-      }
-      if (!dryRun) atomic(this.target(id, file), updated);
-      return { file, hash: digest(updated), ok: true, dryRun };
+      const fresh = new Set(list(model.runs?.run).filter(r=>!list(old?.runs?.run).some(o=>o.id===r.id)).map(r=>r.id));
+      const persist=[];
+      for(const run of list(model.runs?.run))if(fresh.has(run.id))persist.push(captureRun(this.store,this.project(id),model.id,run,true));
+      const completion=completionChecks(model,{
+        asset:(run,file)=>{
+          if(!fresh.has(run.id))return bundleAsset(this.store,this.project(id),run,file);
+          const a=list(run.bundle.files?.asset).find(a=>a.file===file);
+          if(!a||digest(fs.readFileSync(this.store.safe(this.project(id),relative(file),false)))!==a.hash)fail('证据在校验期间已变化：'+file);
+        },
+        document:file=>digest(this.store.text(this.store.safe(this.project(id),relative(file),false))??fail('文件不存在')),
+        documentContent:file=>this.store.text(this.store.safe(this.project(id),relative(file),false)),
+        snapshot:()=>this.snapshot(id),
+      });
+      if(model.status==='completed'&&completion.length)fail('完成条件未满足：'+completion.map(c=>c.title+'（'+c.reason+'）').join('；'));
+      const finalText = previous && !previous.legacy ? original.replace(managed,()=>body(model)) : original.trimEnd()+"\n\n"+body(model)+"\n";
+      if(Buffer.byteLength(finalText)>1_000_000)fail("需求文档超过 1 MB");
+      if (!dryRun) {for(const save of persist)save();atomic(this.target(id, file), finalText);}
+      return { file, hash: digest(finalText), ok: true, dryRun, completionChecks:completion };
     });
+  }
+  resource(id,key,runId,file) {
+    const run=list(this.read(id,key).model.runs?.run).find(r=>r.id===runId);
+    if(!run)fail("验证轮次不存在",404);
+    return bundleAsset(this.store,this.project(id),run,relative(file));
+  }
+  export(id,key,runId) {
+    const run=list(this.read(id,key).model.runs?.run).find(r=>r.id===runId);
+    if(!run)fail("验证轮次不存在",404);
+    return exportRun(this.store,this.project(id),run);
   }
   evidence(id, key, file) {
     const item = this.read(id, key);
+    const archived=list(item.model.runs?.run).slice().reverse().find(r=>list(r.bundle?.files?.asset).some(a=>a.file===file));
+    if(archived)return bundleAsset(this.store,this.project(id),archived,relative(file));
     const known = new Set([
       item.model.prototypeFile,
       ...list(item.model.runs?.run).flatMap((r) =>
@@ -583,7 +611,7 @@ export class Acceptance {
     } catch {
       fail("证据文件不存在", 404);
     }
-    if (!stat.isFile() || stat.size > 5_000_000) fail("证据不可读或超过 5 MB");
+    if (!stat.isFile() || stat.size > 20_000_000) fail("证据不可读或超过 20 MB");
     return {
       data: fs.readFileSync(target),
       type:

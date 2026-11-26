@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<template id="default" name="默认模板" version="1">
+<template id="default" name="默认模板" version="2">
   <group id="frontend" label="前端" icon="monitor">
     <field id="frontendLanguage" label="语言" default="typescript">
       <option value="typescript" label="TypeScript" />
@@ -49,11 +49,13 @@
     <requires field="frontendLanguage" values="typescript" />
     <part source="rules/typescript.md" /><part source="rules/frontend-common.md" />
     <part source="rules/vue.md"><requires field="frontendFramework" values="vue" /></part>
+    <part source="rules/vue-layout.md"><requires field="frontendFramework" values="vue" /></part>
     <part source="rules/react.md"><requires field="frontendFramework" values="react" /></part>
   </module>
   <module file=".agent-workbench/rules/技术栈/后端.md" title="后端约束" when="修改后端接口、分层、配置或生成代码">
     <part source="rules/go.md"><requires field="backendLanguage" values="go" /></part>
     <part source="rules/gozero.md"><requires field="backendFramework" values="gozero" /></part>
+    <part source="rules/gozero-contract.md"><requires field="backendFramework" values="gozero" /></part>
     <part source="rules/python.md"><requires field="backendLanguage" values="python" /></part>
     <part source="rules/fastapi.md"><requires field="backendFramework" values="fastapi" /></part>
   </module>
