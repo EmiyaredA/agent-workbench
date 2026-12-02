@@ -61,7 +61,7 @@ function openDropdown(control, position) {
 const S = {session:null,data:null,projectId:'',view:'rules',file:'',proposal:'',raw:false,skillRaw:false,proposalFilter:'all',changeView:'list',changeQuery:'',logMode:'journal',month:'',noteStatus:'all',searchKind:'all',lastProject:'',message:null};
 const maintenanceDefaults = {maintenanceView:'list',maintenanceSelection:'',maintenanceFormat:'read',month:'',noteStatus:'all',maintenanceCategory:'',maintenanceQuery:'',maintenanceSort:'newest'};
 Object.assign(S,maintenanceDefaults);
-Object.assign(S,{acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''});
+Object.assign(S,{acceptanceListCollapsed:false,acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''});
 let lastMaintenanceFocus; let focusMaintenanceAfterRender=false; let maintenanceOriginScroll; let maintenanceAnchor=''; let maintenanceDrawerScroll;
 const readingPositions=new Map();let renderedRoute='';let acceptanceReturnFocus;
 let renderSequence = 0; let lastFocus; let toastTimeout;
@@ -495,11 +495,22 @@ async function action(target) {
   if (name === 'close') return closeDialog();
   if(name==='report-fullscreen')return document.querySelector('.evolution-report')?.requestFullscreen();
   if(name==='system-document')return route('system',{systemFile:target.dataset.file});
+  if(name==='acceptance-list-toggle'){
+    S.acceptanceListCollapsed=!S.acceptanceListCollapsed;
+    const collapsed=S.acceptanceListCollapsed;
+    target.closest('.acceptance-page').classList.toggle('requirements-collapsed',collapsed);
+    document.getElementById('acceptance-list-content').hidden=collapsed;
+    const label=(collapsed?'展开':'收起')+'需求与规划';
+    target.setAttribute('aria-expanded',String(!collapsed));
+    target.setAttribute('aria-label',label);target.title=label;
+    target.innerHTML=icon(collapsed?'caret-double-right':'caret-double-left');
+    return;
+  }
   if(name==='acceptance-tab')return route('acceptance',{acceptanceTab:target.dataset.tab});
   if(name==='acceptance-report-view')return route('acceptance',{acceptanceTab:'report',acceptanceReportView:target.dataset.mode});
   if(name==='acceptance-run')return route('acceptance',{acceptanceRun:target.dataset.run});
   if(name==='acceptance-go')return route('acceptance',{acceptanceId:target.dataset.id,acceptanceTab:target.dataset.tab??'design',acceptancePanel:'',acceptanceEvidence:''});
-  if(name==='acceptance-back')return route('acceptance',{acceptanceId:'',acceptancePanel:'',acceptanceEvidence:''});
+  if(name==='acceptance-back')return route('acceptance',{acceptanceListCollapsed:false,acceptanceId:'',acceptancePanel:'',acceptanceEvidence:''});
   if(name==='acceptance-decision')return route('journal',{maintenanceView:'list',maintenanceSelection:'note:'+target.dataset.file});
   if(name==='acceptance-panel'){if(!S.acceptancePanel)acceptanceReturnFocus={panel:target.dataset.panel,file:target.dataset.file??''};return route('acceptance',{acceptancePanel:target.dataset.panel,acceptanceEvidence:target.dataset.file??'',...(target.dataset.run?{acceptanceRun:target.dataset.run}:{})});}
   if (name === 'refresh') { S.message = null; return load(); }

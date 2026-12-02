@@ -4,6 +4,8 @@ import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import ELK from 'elkjs/lib/elk.bundled.js';
+import { validateSwimlanes, layoutSwimlane } from './architecture-swimlane.mjs';
+import { validateSequence, layoutSequence } from './architecture-sequence.mjs';
 import { atomic, exclusive } from './io.mjs';
 import { Fault } from './store.mjs';
 
@@ -30,12 +32,12 @@ export function parseArchitectureXML(xml) {
   const root=parsed.architecture;
   const snippets = element => array(element.snippets?.snippet).map(s=>({file:text(s.file).trim(),start:Number(s.start),end:Number(s.end),title:text(s.title).trim()}));
   const item = value => ({id:text(value.id).trim(),title:text(value.title).trim(),description:text(value.description).trim(),document:text(value.document),documentFile:text(value.documentFile).trim(),snippets:snippets(value)});
-  return {title:text(root.title).trim(),description:text(root.description).trim(),requestId:text(root.requestId).trim(),rootGraphId:text(root.rootGraphId).trim(),graphs:array(root.graphs?.graph).map(g=>({id:text(g.id).trim(),title:text(g.title).trim(),kind:text(g.kind).trim() || 'component',direction:text(g.direction).trim() || 'DOWN',nodes:array(g.nodes?.node).map(n=>({...item(n),childGraphId:text(n.childGraphId).trim(),files:array(n.files?.file).map(f=>text(f).trim())})),edges:array(g.edges?.edge).map(e=>({...item(e),from:text(e.from).trim(),to:text(e.to).trim(),evidence:text(e.evidence).trim() || 'inferred',annotations:array(e.annotations?.annotation).map(item)}))}))};
+  return {title:text(root.title).trim(),description:text(root.description).trim(),requestId:text(root.requestId).trim(),rootGraphId:text(root.rootGraphId).trim(),graphs:array(root.graphs?.graph).map(g=>({id:text(g.id).trim(),title:text(g.title).trim(),kind:text(g.kind).trim() || 'component',direction:text(g.direction).trim() || 'DOWN',fragments:array(g.fragments?.fragment).map(f=>({id:text(f.id).trim(),kind:text(f.kind).trim(),title:text(f.title).trim(),start:Number(text(f.start).trim()),end:Number(text(f.end).trim()),branches:array(f.branches?.branch).map(b=>({title:text(b.title).trim(),start:Number(text(b.start).trim()),end:Number(text(b.end).trim())}))})),stages:array(g.stages?.stage).map(v=>({step:Number(text(v.step).trim()),title:text(v.title).trim()})),lanes:array(g.lanes?.lane).map(l=>({id:text(l.id).trim(),title:text(l.title).trim(),description:text(l.description).trim()})),nodes:array(g.nodes?.node).map(n=>({...item(n),participantType:text(n.participantType).trim(),laneId:text(n.laneId).trim(),shape:text(n.shape).trim(),slot:text(n.slot).trim() ? Number(text(n.slot).trim()) : undefined,step:text(n.step).trim() ? Number(text(n.step).trim()) : undefined,childGraphId:text(n.childGraphId).trim(),files:array(n.files?.file).map(f=>text(f).trim())})),edges:array(g.edges?.edge).map(e=>({...item(e),order:text(e.order).trim() ? Number(text(e.order).trim()) : undefined,messageKind:text(e.messageKind).trim(),from:text(e.from).trim(),to:text(e.to).trim(),evidence:text(e.evidence).trim() || 'inferred',annotations:array(e.annotations?.annotation).map(item)}))}))};
 }
 
 export function architectureXML(model) {
   const shared = item => field('id',item.id)+field('title',item.title)+field('description',item.description)+`<document>${cdata(item.document)}</document><snippets>`+(item.snippets ?? []).map(s=>'<snippet>'+field('title',s.title)+field('file',s.file)+field('start',s.start)+field('end',s.end)+'</snippet>').join('')+'</snippets>';
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<architecture>'+field('title',model.title)+field('description',model.description)+field('requestId',model.requestId)+field('rootGraphId',model.rootGraphId)+'<graphs>'+model.graphs.map(g=>'<graph>'+field('id',g.id)+field('title',g.title)+field('kind',g.kind)+field('direction',g.direction)+'<nodes>'+g.nodes.map(n=>'<node>'+shared(n)+field('childGraphId',n.childGraphId)+'<files>'+(n.files ?? []).map(f=>field('file',f)).join('')+'</files></node>').join('')+'</nodes><edges>'+g.edges.map(e=>'<edge>'+shared(e)+field('from',e.from)+field('to',e.to)+field('evidence',e.evidence)+'<annotations>'+(e.annotations ?? []).map(a=>'<annotation>'+shared(a)+'</annotation>').join('')+'</annotations></edge>').join('')+'</edges></graph>').join('')+'</graphs></architecture>\n';
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<architecture>'+field('title',model.title)+field('description',model.description)+field('requestId',model.requestId)+field('rootGraphId',model.rootGraphId)+'<graphs>'+model.graphs.map(g=>'<graph>'+field('id',g.id)+field('title',g.title)+field('kind',g.kind)+field('direction',g.direction)+'<lanes>'+(g.lanes ?? []).map(l=>'<lane>'+field('id',l.id)+field('title',l.title)+field('description',l.description)+'</lane>').join('')+'</lanes><stages>'+(g.stages ?? []).map(v=>'<stage>'+field('step',v.step)+field('title',v.title)+'</stage>').join('')+'</stages><fragments>'+(g.fragments ?? []).map(f=>'<fragment>'+['id','kind','title','start','end'].map(k=>field(k,f[k])).join('')+'<branches>'+(f.branches ?? []).map(b=>'<branch>'+['title','start','end'].map(k=>field(k,b[k])).join('')+'</branch>').join('')+'</branches></fragment>').join('')+'</fragments><nodes>'+g.nodes.map(n=>'<node>'+shared(n)+(n.participantType ? field('participantType',n.participantType) : '')+(n.laneId ? field('laneId',n.laneId)+field('step',n.step)+(n.slot!==undefined ? field('slot',n.slot) : '')+(n.shape ? field('shape',n.shape) : '') : '')+field('childGraphId',n.childGraphId)+'<files>'+(n.files ?? []).map(f=>field('file',f)).join('')+'</files></node>').join('')+'</nodes><edges>'+g.edges.map(e=>'<edge>'+shared(e)+(e.order!==undefined ? field('order',e.order)+field('messageKind',e.messageKind || 'call') : '')+field('from',e.from)+field('to',e.to)+field('evidence',e.evidence)+'<annotations>'+(e.annotations ?? []).map(a=>'<annotation>'+shared(a)+'</annotation>').join('')+'</annotations></edge>').join('')+'</edges></graph>').join('')+'</graphs></architecture>\n';
 }
 
 export class Architecture {
@@ -100,7 +102,7 @@ export class Architecture {
     const graphIds=new Set(); let count=0; const sources=new Set();
     for (const g of model.graphs) {
       if (!identifier(g.id) || graphIds.has(g.id) || !g.title || !['DOWN','RIGHT'].includes(g.direction ?? 'DOWN') || !Array.isArray(g.nodes) || !g.nodes.length || g.nodes.length>200 || !Array.isArray(g.edges) || g.edges.length>500) throw new Fault('图 ID、方向或节点/连线数量无效');
-      graphIds.add(g.id); const ids=new Set();
+      graphIds.add(g.id); validateSequence(g,message=>new Fault(message)); validateSwimlanes(g,message=>new Fault(message)); const ids=new Set();
       const hydrate=(item)=>{
         if (++count>10000 || !identifier(item.id) || ids.has(item.id) || !item.title || item.title.length>200 || (item.description?.length ?? 0)>500) throw new Fault('节点/连线/注释 ID 重复或内容过长');
         ids.add(item.id);
@@ -133,6 +135,8 @@ export class Architecture {
     model.inventory=this.inventory(id);
     const elk=new ELK();
     for (const g of model.graphs) {
+      if(g.kind==='sequence') {g.layout=layoutSequence(g);continue;}
+      if (g.lanes?.length) { g.layout=layoutSwimlane(g); continue; }
       const layout=await elk.layout({id:g.id,layoutOptions:{'elk.algorithm':'layered','elk.direction':g.direction ?? 'DOWN','elk.spacing.nodeNode':'24','elk.layered.spacing.nodeNodeBetweenLayers':'32','elk.layered.spacing.edgeNodeBetweenLayers':'8','elk.edgeRouting':'ORTHOGONAL'},children:g.nodes.map(n=>({id:n.id,width:g.edges.some(e=>e.from===n.id)?330:274,height:96})),edges:g.edges.map(e=>({id:e.id,sources:[e.from],targets:[e.to],labels:[{text:e.title,width:Math.min(190,e.title.length*13+16),height:22}]}))});
       g.layout={width:layout.width,height:layout.height,nodes:layout.children.map(({id,x,y,width,height})=>({id,x,y,width,height})),edges:layout.edges.map(({id,sections,labels})=>({id,sections,labels}))};
     }
@@ -178,7 +182,7 @@ export class Architecture {
   compare(id,left,right) {
     const a=this.read(id,left).model,b=this.read(id,right).model;
     if (!a || !b) throw new Fault('请选择两个版本');
-    const entries=m=>new Map(m.graphs.flatMap(g=>[{key:g.id,kind:'图',title:g.title,value:[g.title,g.kind,g.direction]},...g.nodes.map(n=>({key:g.id+'/node/'+n.id,kind:'节点',title:n.title,value:n})),...g.edges.flatMap(e=>[{key:g.id+'/edge/'+e.id,kind:'连线',title:e.title,value:{...e,annotations:undefined}},...(e.annotations ?? []).map(n=>({key:g.id+'/annotation/'+n.id,kind:'说明',title:n.title,value:n}))])]).map(i=>[i.key,i]));
+    const entries=m=>new Map(m.graphs.flatMap(g=>[{key:g.id,kind:'图',title:g.title,value:[g.title,g.kind,g.direction,g.lanes ?? [],g.stages ?? [],g.fragments ?? []]},...g.nodes.map(n=>({key:g.id+'/node/'+n.id,kind:'节点',title:n.title,value:n})),...g.edges.flatMap(e=>[{key:g.id+'/edge/'+e.id,kind:'连线',title:e.title,value:{...e,annotations:undefined}},...(e.annotations ?? []).map(n=>({key:g.id+'/annotation/'+n.id,kind:'说明',title:n.title,value:n}))])]).map(i=>[i.key,i]));
     const x=entries(a),y=entries(b),changes=[];
     for (const key of new Set([...x.keys(),...y.keys()])) { const before=x.get(key),after=y.get(key); if (JSON.stringify(before?.value)!==JSON.stringify(after?.value)) changes.push({key,kind:(after ?? before).kind,title:(after ?? before).title,type:!before?'added':!after?'removed':'changed',before:before?.value,after:after?.value}); }
     return {left:a.id,right:b.id,changes};
