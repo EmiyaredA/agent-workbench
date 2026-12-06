@@ -26,7 +26,7 @@ test('project sources are fixed and custom directory inputs are rejected',t => {
   for (const key of ['ruleFiles','ruleRoots','journalDir']) assert.equal(saved[key],undefined);
   f.write('AGENTS.md','# Entry'); f.write('.agent-workbench/rules/ui.md','# UI');
   const result=f.store.record(f.project.id,{title:'Change',category:'testing',background:'Why',result:'Done'});
-  assert.match(result.file,/^docs\/maintenance\/\d{4}-\d{2}\.md$/);
+  assert.match(result.file,/^\.agent-workbench\/maintenance\/\d{4}-\d{2}\.md$/);
   assert.equal(f.store.catalog(f.project.id).docs.find(d=>d.file===result.file).role,'journal');
 });
 test('context includes global and project bodies, module index only; pending stays out',t => {
@@ -108,10 +108,10 @@ test('recovery never overwrites edits made after an interrupted write',t => {
   assert.equal(restarted.proposal(p.id).status,'conflict'); assert.equal(restarted.document(f.project.id,'AGENTS.md').content,'User subsequent edit');
 });
 test('journal failure after target write can be repaired without a second target write',t => {
-  const f = fixture(t,{afterWrite:() => f.write('docs/maintenance','blocking file')}); const p = f.proposal();
+  const f = fixture(t,{afterWrite:() => f.write('.agent-workbench/maintenance','blocking file')}); const p = f.proposal();
   assert.throws(() => f.store.apply(p.id,p));
   assert.equal(f.store.document(f.project.id,'AGENTS.md').content,p.content);
-  fs.unlinkSync(path.join(f.projectRoot,'docs/maintenance')); const restarted = new Workbench(f.data); restarted.recover();
+  fs.unlinkSync(path.join(f.projectRoot,'.agent-workbench/maintenance')); const restarted = new Workbench(f.data); restarted.recover();
   assert.equal(restarted.proposal(p.id).status,'applied'); assert.equal(restarted.journal(f.project.id).length,1);
 });
 test('path escapes, ordinary symlinks and dangling symlinks are rejected',t => {
@@ -127,7 +127,7 @@ test('superseded module documents are not returned as effective context',t => {
   assert.deepEqual(f.store.context(f.project.id).modules.map(d => d.file),['.agent-workbench/rules/new.md']);
 });
 test('journal parser ignores headings inside fenced code',t => {
-  const f = fixture(t); f.write('docs/maintenance/2026-11.md','# 日志\n\n## 2026-11-24 · One\n\n```md\n## Not a record\n```\n\n## 2026-11-23 · Two\n\nDone');
+  const f = fixture(t); f.write('.agent-workbench/maintenance/2026-11.md','# 日志\n\n## 2026-11-24 · One\n\n```md\n## Not a record\n```\n\n## 2026-11-23 · Two\n\nDone');
   assert.equal(f.store.journal(f.project.id).length,2);
 });
 test('search returns source-linked documents and proposals',t => {
@@ -175,7 +175,7 @@ test('standard directories are chosen without creating files; unrelated docs are
   const f = fixture(t);
   assert.deepEqual(f.project.ruleFiles,['AGENTS.md']);
   assert.deepEqual(f.project.ruleRoots,['.agent-workbench/rules']);
-  assert.equal(f.project.journalDir,'docs/maintenance');
+  assert.equal(f.project.journalDir,'.agent-workbench/maintenance');
   assert.deepEqual(fs.readdirSync(f.projectRoot),[]);
   f.write('AGENTS.md','# Entry'); f.write('.agent-workbench/rules/frontend.md','# Frontend\nLazy body');
   f.write('.agent-workbench/rules/index.md','# Routes\n\nFrontend work: [Frontend](frontend.md)');

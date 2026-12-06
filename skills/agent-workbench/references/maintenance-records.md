@@ -19,7 +19,7 @@ node <skill目录>/scripts/workbench.mjs record --project <项目ID或目录> --
 | decisionFiles、relatedFiles | 已发现的决策／已登记 Markdown 相对路径数组，没有则留空 |
 | operationId | 本次记录的唯一标识，建议 UUID；原样重试保持不变，新迭代换新标识 |
 
-源码位置可写在 result 中，不放进仅接受已登记 Markdown 的 relatedFiles。日志按当前上海时区月份追加到 `docs/maintenance/YYYY-MM.md`，无需指定目标文件；返回 file、key、replayed。
+源码位置可写在 result 中，不放进仅接受已登记 Markdown 的 relatedFiles。日志按当前上海时区月份追加到 `.agent-workbench/maintenance/YYYY-MM.md`，无需指定目标文件；返回 file、key、replayed。
 
 约束通过 change、提案批准或整体编辑保存已自动留档，不再为同一修改重复 record。工程决定的状态更新另见[决策写作与流转](decision-notes.md)；记录日志不会批准约束或采纳决定。
 

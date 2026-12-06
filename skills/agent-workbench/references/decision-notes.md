@@ -2,7 +2,7 @@
 
 先用 maintenance 查询相关决定，read 命中文档；更新已有决定或新建笔记，只操作当前授权的已登记项目。
 
-路径：`.agents/notes/{生命周期}/{类别}/YYYY-MM-DD-topic.md`。日期为首次提出日；类别使用 architecture、feature、bug-fix、simplification、process、testing。
+路径：`.agent-workbench/notes/{生命周期}/{类别}/YYYY-MM-DD-topic.md`。日期为首次提出日；类别使用 architecture、feature、bug-fix、simplification、process、testing。
 
 | 生命周期 | 状态与模板 |
 | --- | --- |

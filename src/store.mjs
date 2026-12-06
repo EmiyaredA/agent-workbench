@@ -5,7 +5,7 @@ import { parseDocLineage, queryTerms, matchTerms } from 'mini-trellis-core/mem';
 import { diffLines } from 'diff';
 import { categories, journalBlocks, journalMetadata, markdownLinks, maintenance } from './maintenance.mjs';
 import { atomic, exclusive, info } from './io.mjs';
-import { projectLayout, indexFiles } from './layout.mjs';
+import { projectLayout, indexFiles, journalDirs, decisionDirs, requirementRoots, systemFiles, decisionRoot, requirementRoot } from './layout.mjs';
 import { ruleTemplates, stripLegacyDescriptions, indexWithModules } from './rule-templates.mjs';
 import { renderJournalEntry, validateJournalAppend } from './journal.mjs';
 import { verifyNote } from './notes.mjs';
@@ -138,6 +138,7 @@ export class Workbench {
         if (++entries > 10_000) { limited = true; break; }
         if (entry.isSymbolicLink() || entry.name.startsWith('.') || ['node_modules','dist','build','coverage'].includes(entry.name)) continue;
         const child = `${relative}/${entry.name}`;
+        if (journalDirs.includes(relative) && (entry.isDirectory() || !/^\d{4}-\d{2}\.md$/.test(entry.name))) continue;
         if (entry.isDirectory()) walk(child, depth + 1);
         else if (/\.mdx?$/i.test(child)) found.add(child);
         if (found.size >= 1000) break;
@@ -145,17 +146,17 @@ export class Workbench {
     };
     for (const file of project.ruleFiles) if (exists(path.join(project.root,file))) found.add(file);
     for (const file of project.referenceFiles ?? []) if (exists(path.join(project.root,file))) found.add(file);
-    if(id!=='global')for(const file of projectLayout.systemFiles)if(exists(path.join(project.root,file)))found.add(file);
-    if (id !== 'global') for (const dir of [...project.ruleRoots, projectLayout.journalDir, projectLayout.decisionDir,...projectLayout.requirementRoots]) walk(dir);
+    if(id!=='global')for(const file of [...systemFiles,...projectLayout.documentFiles])if(exists(path.join(project.root,file)))found.add(file);
+    if (id !== 'global') for (const dir of [...project.ruleRoots,...journalDirs,...decisionDirs,...requirementRoots,...projectLayout.documentRoots]) walk(dir);
     if (limited || found.size >= 1000) warnings.push({ message: '固定来源扫描达到数量或深度上限，结果可能不完整' });
     const docs = [];
     for (const file of found) {
       try {
         const content = this.text(this.safe(project, file)); if (content === null) continue;
         const title = content.match(/^#\s+(?:Agent Note[:：]\s*)?(.+)$/m)?.[1] ?? path.basename(file);
-        const note = file.match(/^\.agents\/notes\/(proposed|implemented|rejected|archived)\/([^/]+)\//);
+        const note = decisionRoot(file) ? file.slice(decisionRoot(file).length+1).match(/^(proposed|implemented|rejected|archived)\/([^/]+)\//) : null;
         const lineage = parseDocLineage(content, project.root, file);
-        const role = projectLayout.requirementRoots.some(root=>file.startsWith(root+'/')) ? 'requirement' : note ? 'decision' : this.isRule(project, file) ? 'rule' : file.startsWith(projectLayout.journalDir + '/') ? 'journal' : 'document';
+        const role = requirementRoot(file) ? 'requirement' : note ? 'decision' : this.isRule(project, file) ? 'rule' : journalDirs.some(root=>file.startsWith(root+'/')) ? 'journal' : 'document';
         docs.push({ file, title, role, scope: project.scope ?? (project.ruleFiles.includes(file) ? 'project' : 'module'),
           status: note?.[1] ?? (lineage.superseded ? 'superseded' : 'current'), category: note?.[2] ?? '',
           date: path.basename(file).match(/^\d{4}-\d{2}(?:-\d{2})?/)?.[0] ?? '', ...lineage });
@@ -369,15 +370,15 @@ export class Workbench {
     validateJournalAppend(old,section,relative,p.id);this.checkJournalDecisions(project,this.changeRecord(p),section,relative);
   }
   checkJournalDecisions(project,input,section,file) {
-    const targets=new Set(markdownLinks(section,file).filter(target=>target.startsWith('.agents/notes/')));
-    if(typeof input.topic==='string' && input.topic.startsWith('.agents/notes/'))targets.add(input.topic);
+    const targets=new Set(markdownLinks(section,file).filter(target=>decisionRoot(target)));
+    if(typeof input.topic==='string' && decisionRoot(input.topic))targets.add(input.topic);
     for(const target of targets){const result=verifyNote(this,project.id,target);if(!result.ok)throw new Fault('关联决策未通过校验：'+result.errors.join('；'));}
   }
   hasJournalRecord(text,file,key) {return journalBlocks({file},text).some(entry=>entry.key===file+':'+key);}
   appendJournal(project, input, key = randomUUID(), file = this.journalPath(project)) {
     if (project.id !== 'global') {
       const relative = path.relative(project.root,file).split(path.sep).join('/');
-      if (path.posix.dirname(relative) !== projectLayout.journalDir || !/^\d{4}-\d{2}\.md$/.test(path.posix.basename(relative))) throw new Fault('维护日志只能写入固定的 docs/maintenance/YYYY-MM.md');
+      if (!journalDirs.includes(path.posix.dirname(relative)) || !/^\d{4}-\d{2}\.md$/.test(path.posix.basename(relative))) throw new Fault('维护日志只能写入 .agent-workbench/maintenance/YYYY-MM.md（兼容已有 docs/maintenance）');
       this.safe(project,relative);
     }
     const relative=project.id==='global' ? 'global-maintenance.md' : path.relative(project.root,file).split(path.sep).join('/');

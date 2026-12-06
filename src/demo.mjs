@@ -11,7 +11,7 @@ export function seedDemo(store) {
   const marker = path.join(store.dataDir, 'demo-seeded');
   if (fs.existsSync(marker)) { seedAcceptance(store); seedRichDemo(store); return; }
   if (store.registry.projects.some(p => !p.demo)) throw Error('演示数据只能初始化到隔离的空工作区');
-  const noteFile = note => `.agents/notes/${note.status}/${note.category}/${note.date}-${note.slug}.md`;
+  const noteFile = note => `.agent-workbench/notes/${note.status}/${note.category}/${note.date}-${note.slug}.md`;
   // Resolve only explicitly authored relationships; invalid fixture references
   // fail before seeding any files rather than silently linking unrelated notes.
   for (const profile of demoProjects) {
@@ -25,7 +25,7 @@ export function seedDemo(store) {
   const projects = new Map();
   for (const profile of demoProjects) {
     const directory = path.join(root,profile.name); fs.mkdirSync(directory,{recursive:true});
-    atomic(path.join(directory,'AGENTS.md'),`# ${profile.name} 开发约束\n\n> 隔离演示资料；以下项目背景、历史与方案均为示例。\n\n${profile.description}\n\n## 工作方式\n\n- 修改前确认目标文件。\n- 正式约束变更先查看具体差异，再决定是否写入。\n- 按当前任务读取相关文件，不展开所有历史记录。\n\n## 按需读取\n\n从 [约束索引](.agent-workbench/rules/index.md) 选择相关文档。入口与其他约束在看板中统一展示。\n\n## 维护背景\n\n[近期维护记录](docs/maintenance/2026-11.md) 保存背景、结果与后续。工程决策单独保存取舍，不自动成为新规则。\n`);
+    atomic(path.join(directory,'AGENTS.md'),`# ${profile.name} 开发约束\n\n> 隔离演示资料；以下项目背景、历史与方案均为示例。\n\n${profile.description}\n\n## 工作方式\n\n- 修改前确认目标文件。\n- 正式约束变更先查看具体差异，再决定是否写入。\n- 按当前任务读取相关文件，不展开所有历史记录。\n\n## 按需读取\n\n从 [约束索引](.agent-workbench/rules/index.md) 选择相关文档。入口与其他约束在看板中统一展示。\n\n## 维护背景\n\n[近期维护记录](.agent-workbench/maintenance/2026-11.md) 保存背景、结果与后续。工程决策单独保存取舍，不自动成为新规则。\n`);
     const index = profile.rules.map(rule => `| ${rule.when} | [${rule.title}](${rule.file}.md) |`).join('\n');
     atomic(path.join(directory,'.agent-workbench/rules/index.md'),`# 约束索引\n\n${profile.description}\n\n| 何时读取 | 文档 |\n| --- | --- |\n${index}\n\n相关约束通过链接引用同一份正文；只读当前任务需要的文件。\n`);
     for (const rule of profile.rules) atomic(path.join(directory,'.agent-workbench/rules',rule.file+'.md'),rule.content);
@@ -40,7 +40,7 @@ export function seedDemo(store) {
       const section = `## ${event.date} · ${event.title}\n\n<!-- awb-record:${metadata} -->\n\n- **背景**：${event.background}\n- **结果**：${event.result}\n- **验证**：${event.verification}\n- **后续**：${event.next}\n${links ? '- **关联决策**：'+links+'\n' : ''}${files ? '- **关联文档**：'+files+'\n' : ''}\n`;
       months.set(month,(months.get(month) ?? '# 示例维护记录\n\n> 以下为虚构迭代与验收场景，用于演示关联阅读，不代表已执行的真实项目验证。\n\n')+section);
     }
-    for (const [month,content] of months) atomic(path.join(directory,'docs/maintenance',month+'.md'),content);
+    for (const [month,content] of months) atomic(path.join(directory,'.agent-workbench/maintenance',month+'.md'),content);
     for (const note of profile.decisions) {
       const rejected = note.status === 'rejected';
       const proposed = rejected || note.status === 'proposed';
@@ -48,7 +48,7 @@ export function seedDemo(store) {
       const related=(note.links ?? []).map(slug=>notes.get(slug)).map(target=>`- [${target.title}](${path.posix.relative(path.posix.dirname(noteFile(note)),noteFile(target))})`).join('\n');
       const files=(note.files ?? []).map(file=>`- [${file}](../../../../${file})`).join('\n');
       const content = `# Agent Note: ${note.title}\n\nStatus: ${note.status === 'archived' ? 'implemented' : note.status}${rejected ? ' — '+note.rejectionReason : ''}\n${note.status === 'archived' ? 'Archived: 2026-11-24\n' : ''}\n${note.supersededBy ? 'superseded_by: '+note.supersededBy+'\n\n' : ''}## Problem\n\n${note.problem}\n\n## ${proposed ? 'Proposal' : 'Decision'}\n\n${note.choice}\n\n## Alternatives considered\n\n${alternatives}\n\n${note.status==='proposed' ? '## Acceptance criteria\n\n按方案核对行为与边界，并实际执行对应检查；未完成的验收保留为后续。\n\n' : ''}## ${proposed ? 'Risks' : 'Consequences'}\n\n${note.consequence}\n\n${related ? '## 相关决定\n\n'+related+'\n\n' : ''}${files ? '## 关联文档\n\n'+files+'\n\n' : ''}## 示例范围\n\n这是虚构项目的决策样本；生命周期与取舍用于演示阅读，不构成真实实施或测试证据。\n`;
-      atomic(path.join(directory,'.agents/notes',note.status,note.category,`${note.date}-${note.slug}.md`),content);
+      atomic(path.join(directory,'.agent-workbench/notes',note.status,note.category,`${note.date}-${note.slug}.md`),content);
     }
     const project = store.registry.projects.find(p => p.root === directory) ?? store.register({name:profile.name,root:directory,demo:true});
     projects.set(profile.name,project);

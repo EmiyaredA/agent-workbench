@@ -8,7 +8,7 @@
 
 ## 维护背景
 
-需要追溯修改原因时查询 `docs/maintenance/`；已有工程决策记录位于 `.agents/notes/`。历史说明与有效约束分开读取。
+需要追溯修改原因时查询 `.agent-workbench/maintenance/`；已有工程决策记录位于 `.agent-workbench/notes/`。历史说明与有效约束分开读取。
 
 ## 约束修改
 

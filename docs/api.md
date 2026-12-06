@@ -21,7 +21,8 @@
 | `GET /api/projects/:id/context?query=…` | rules 为全局／项目正文，indexes 为模块根索引正文，modules 为文件索引；不返回候选 |
 | `GET /api/projects/:id/search?q=…&kind=…` | 当前项目检索；kind 为 all/document/proposal/journal，最多30条，带来源与截断提示 |
 | `GET /api/projects/:id/maintenance` | 仅项目：只读解析决策摘要、迭代和明确引用；返回 `notes`、`entries`、`warnings`，不写索引或变更状态 |
-| `GET /api/projects/:id/journal` | 读取固定 docs/maintenance/ 下的日志；global 兼容读取既有变更留档，不提供维护页面 |
+| `GET /api/projects/:id/journal` | 读取固定 .agent-workbench/maintenance/ 下的日志；global 兼容读取既有变更留档，不提供维护页面 |
+| `GET /api/help?file=docs/usage.md` | 读取随工作台提供的使用文档；默认使用指南，可读 README 及 docs/、templates/ 下的 Markdown，不读取被登记项目或任意本机文件 |
 | `POST /api/projects/:id/journal` | 仅项目：追加事实记录，不能指定任意落盘目标 |
 | `POST /api/proposals` | 创建候选，不改目标文件 |
 | `GET /api/proposals/:id` | 候选、基线、当前原文及真实差异 |
@@ -30,7 +31,7 @@
 | `POST /api/proposals/:id/reject` | 必填 `reason`，不改目标文件 |
 | `POST /api/proposals/:id/rebase` | 以当前原文新建待审版本，保留旧提案关联；没有剩余差异时关闭旧候选 |
 
-项目约束入口固定为 `AGENTS.md`，模块目录为 `.agent-workbench/rules/`，维护目录为 `docs/maintenance/`。注册表只保存项目身份和只读参考来源，目录由统一约定派生；`ruleFiles`、`ruleRoots`、`journalDir` 不再作为登记或更新参数，提交这些参数返回400。
+项目约束入口固定为 `AGENTS.md`，模块目录为 `.agent-workbench/rules/`，维护目录为 `.agent-workbench/maintenance/`。注册表只保存项目身份和只读参考来源，目录由统一约定派生；`ruleFiles`、`ruleRoots`、`journalDir` 不再作为登记或更新参数，提交这些参数返回400。
 
 项目 ID 来自登记结果或 CLI `projects`；全局来源的 ID 为 `global`。提案状态为 pending、applied、rejected、conflict、superseded；工程笔记的 implemented 等生命周期独立呈现。差异查询中的 `applicationPending` 表示批准写入曾中断：此时候选冻结，可重试补齐记录，不能编辑、拒绝或重提。
 
@@ -40,7 +41,7 @@
 
 候选必需：`projectId`、目标相对路径 `file`、`title`、`reason`、`source` 、必填标签 `category` 和完整新文本 `content`。可补 `alternatives`、`tradeoffs`。候选正文最多500 KB（按 UTF-8 字节），不会因保存而生效。
 
-维护记录必需 `title`、`background`、`result`、`category`，可补 `verification`、`next`、`topic`、`alternatives`、`tradeoffs`。写入 `docs/maintenance/` 下的当月 Markdown；`journalFile` 等未知输入不能改变目标位置。
+维护记录必需 `title`、`background`、`result`、`category`，可补 `verification`、`next`、`topic`、`alternatives`、`tradeoffs`。写入 `.agent-workbench/maintenance/` 下的当月 Markdown；`journalFile` 等未知输入不能改变目标位置。
 
 只读 CLI 不需要启动服务；与看板共用数据目录。写入共用存储层的跨进程互斥，约束写入中断后由服务启动恢复；GET 与 CLI 读取不触发恢复。锁与回执不是对其他同用户文件程序的系统沙箱。
 
@@ -71,7 +72,7 @@ CLI 的 change／propose／record 支持 XML 输入：根标签为命令名，�
 示例：
 
 ```json
-{"title":"完成目录树交互","background":"便于查找约束","result":"文件按真实目录展示","verification":"隔离浏览器完成展开与折叠检查","next":"观察文件增多后的体验","category":"feature","decisionFiles":[".agents/notes/implemented/feature/2026-11-24-directory-tree.md"],"relatedFiles":["AGENTS.md"],"operationId":"directory-tree-session-1"}
+{"title":"完成目录树交互","background":"便于查找约束","result":"文件按真实目录展示","verification":"隔离浏览器完成展开与折叠检查","next":"观察文件增多后的体验","category":"feature","decisionFiles":[".agent-workbench/notes/implemented/feature/2026-11-24-directory-tree.md"],"relatedFiles":["AGENTS.md"],"operationId":"directory-tree-session-1"}
 ```
 
 返回 `{file,key,replayed}`。同项目、相同标识与相同内容重试返回原记录；同标识不同内容返回409。标识与内容摘要随日志保留，跨进程与跨月文件可核对；调用方不提供标识时仍每次产生新记录。扫描不完整时阻止带标识的写入，避免误判不存在。

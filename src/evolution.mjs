@@ -1,8 +1,9 @@
 import fs from 'node:fs';
+import { systemFiles, projectLayout } from './layout.mjs';
 import {spawnSync} from 'node:child_process';
 export function systemState(store,id,acceptance){
- const project=store.project(id),files=new Set(['docs/架构.md','docs/系统设计.md','docs/design.md','docs/playbook.md',...(project.referenceFiles??[])]);
- for(const d of store.catalog(id).docs)if(/(?:api-contract|架构|系统设计|playbook)/i.test(d.file))files.add(d.file);
+ const project=store.project(id),files=new Set([...systemFiles,...(project.referenceFiles??[])]);
+ for(const d of store.catalog(id).docs)if(d.file.startsWith(projectLayout.systemDir+'/'))files.add(d.file);
  const docs=[];for(const file of files)try{const target=store.safe(project,file,false);if(fs.statSync(target).isFile())docs.push({file,content:store.text(target)});}catch{}
  const git=spawnSync('git',['rev-parse','--short','HEAD'],{cwd:project.root,encoding:'utf8'});
  const top=spawnSync('git',['rev-parse','--show-toplevel'],{cwd:project.root,encoding:'utf8'});

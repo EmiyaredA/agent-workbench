@@ -109,7 +109,7 @@ node start.mjs
 
 ### 03 · 看见决定，也看见放弃的路
 
-项目演进的**维护记录**提供演进时间线、避坑智库，共用月份、类别、状态、关键词与排序。**系统现状**单独读取正式系统文档，历史维护日志通过决定详情中的关联来源阅读。下图保留旧版本视觉记录，当前入口以项目演进为准。
+项目演进的**维护记录**提供演进时间线、避坑智库，共用月份、类别、状态、关键词与排序。**系统现状**单独读取正式系统文档，历史维护日志可从“原始维护日志”或决定详情的关联来源阅读。下图保留旧版本视觉记录，当前入口以项目演进为准。
 
 <table>
   <tr>
@@ -165,19 +165,19 @@ node skills/agent-workbench/scripts/workbench.mjs journal --project PROJECT_ID -
 
 ```text
 你的项目/
-├── AGENTS.md                     # 项目入口与当前约束
-├── .agent-workbench/rules/
-│   ├── index.md                  # 按任务选择模块
-│   └── frontend.md               # 按需拆分的约束
-├── .agents/notes/                # 维护记录与取舍
-│   ├── proposed/
-│   ├── implemented/
-│   ├── rejected/
-│   └── archived/
-└── docs/maintenance/YYYY-MM.md   # 实际迭代、验证与后续
+├── AGENTS.md                     # Agent 入口，链接规则索引
+└── .agent-workbench/
+    ├── rules/index.md            # 有效约束索引与按需模块
+    ├── system/                   # 系统现状与实现说明
+    ├── requirements/             # 进行中／已完成的需求与逐轮验收
+    ├── maintenance/YYYY-MM.md    # 实际修改、验证与后续
+    ├── notes/                   # 方案／已落地／否决／归档的取舍
+    ├── verification/            # 验证说明与来源
+    ├── evidence/                # 每轮独立报告与附件
+    └── architecture/            # 架构版本与源码快照
 ```
 
-约束与维护目录固定，目录不存在时不自动创建。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。详见 [目录约定](docs/directory-convention.md)。
+工作台管理资料统一放在 `.agent-workbench/`，根 `AGENTS.md` 保留 Agent 发现入口；目录按需产生，登记和查询不自动创建。旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 原位兼容读取，已有项目不会自动搬迁。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。详见 [目录约定](docs/directory-convention.md)。
 
 ## 开发与验证
 
@@ -228,10 +228,10 @@ npm run test:ui
 
 ## 项目演进
 
-项目顶部的「项目演进」包含需求与交付、系统现状、维护记录。需求详情分需求设计、实测报告、审核与交付；与决定、系统文档和架构图关联阅读。旧验收与维护链接继续可用。需求和多轮结果共存于 `docs/需求/进行中/` 或 `docs/需求/已完成/` 的 Markdown。Agent 使用 `acceptance` CLI 与 XML 输入维护，原文其他区段保留。旧需求可以阅读，尚无结构结果时显示未记录。详细用法见 [验收流程](skills/agent-workbench/references/acceptance.md)。
+项目顶部的「项目演进」包含需求与交付、系统现状、维护记录。需求详情分需求设计、实测报告、审核与交付；与决定、系统文档和架构图关联阅读。旧验收与维护链接继续可用。需求和多轮结果共存于 `.agent-workbench/requirements/进行中/` 或 `.agent-workbench/requirements/已完成/` 的 Markdown。Agent 使用 `acceptance` CLI 与 XML 输入维护，原文其他区段保留。旧需求可以阅读，尚无结构结果时显示未记录。详细用法见 [验收流程](skills/agent-workbench/references/acceptance.md)。
 
 逐轮 HTML 报告支持隔离的本地脚本交互，连同相对图片、样式和附件保存到项目 `.agent-workbench/evidence/<需求ID>/<轮次ID>-<摘要>/`。每轮独立，原文件后续修改不改变留存内容；缺失或损坏会显示提示。可在实测报告页下载完整 `.tar.gz` 证据包，解压后离线打开原 HTML。旧轮次没有快照时不补造历史证据。
 
-系统现状读取现有架构、系统设计、playbook 和已登记参考文档，显示工作区与 Git 版本，不将已采纳决定推断为已实现事实。维护记录保留演进时间线和避坑智库，历史日志通过关联来源阅读，不再设置独立迭代日志入口。
+系统现状读取现有架构、系统设计、playbook 和已登记参考文档，显示工作区与 Git 版本，不将已采纳决定推断为已实现事实。维护记录保留演进时间线和避坑智库，历史日志从“原始维护日志”及关联来源阅读。
 
 需求详情的“完成条件”展示当前缺口；CLI 与看板共用检查，详细用例失败、未闭环审核问题、缺少适用证据、交付记录不齐时不能新增 completed 记录。已保存的旧 completed 保留原始状态和正文，条件不齐时显示进行中。文档同步／规划校验实际引用文件与内容 hash；报告、截图不适用时注明原因，实际执行真实性仍由执行与审核核实。

@@ -15,7 +15,7 @@ function fixture() {
   const p = store.register({ root });
   return { tmp, root, store, id: p.id, service: new Acceptance(store) };
 }
-const file = "docs/需求/进行中/test.md";
+const file = ".agent-workbench/requirements/进行中/test.md";
 const model = {
   id: "test",
   title: "权限",
@@ -239,7 +239,7 @@ test('report bundles preserve relative resources and historic bytes; dry run doe
 test('completed requirement archive repairs backlinks, preserves identity and retries',async()=>{
  const {archiveRequirement}=await import('../src/requirement-archive.mjs');const f=fixture();try{
  f.service.write(f.id,xml({...model,...completeFields,file,operationId:'create',status:'completed',review:{status:'passed',version:'v1',reviewer:'reviewer',summary:'通过'},runs:{run:[{id:'r',version:'v1',at:'2026-11-26T00:00:00Z',results:{result:[{criterionId:'a',standard:'只读',status:'na',reason:'文档归档测试'}]}}]}}));
- const other='docs/需求/进行中/related.md';fs.writeFileSync(path.join(f.root,other),'# 关联\n\n[需求](test.md)');const item=f.service.read(f.id,'test');
+ const other='.agent-workbench/requirements/进行中/related.md';fs.writeFileSync(path.join(f.root,other),'# 关联\n\n[需求](test.md)');const item=f.service.read(f.id,'test');
  const preview=archiveRequirement(f.service,f.id,'test','2026-11-26',item.hash,true);assert.equal(fs.existsSync(path.join(f.root,preview.target)),false);
  archiveRequirement(f.service,f.id,'test','2026-11-26',item.hash);assert.equal(f.service.read(f.id,'test').file,preview.target);assert.match(fs.readFileSync(path.join(f.root,other),'utf8'),/已完成\/2026-11-26-test.md/);
  archiveRequirement(f.service,f.id,'test','2026-11-26',item.hash);assert.equal(f.service.read(f.id,'test').model.id,'test');

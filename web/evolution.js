@@ -3,7 +3,7 @@ export function evolutionNav(S,{button}){
 }
 export function renderSystem(data,S,u){
  const {esc,button,markdown,icon}=u;
- const selected=data.docs.find(d=>d.file===S.systemFile)??data.docs.find(d=>d.file==='docs/系统设计.md')??data.docs[0];
+ const selected=data.docs.find(d=>d.file===S.systemFile)??data.docs.find(d=>d.file==='.agent-workbench/system/系统设计.md')??data.docs.find(d=>d.file==='docs/系统设计.md')??data.docs[0];
  const title=d=>d.content.match(/^#\s+(.+)$/m)?.[1]??d.file;
  const action=(label,name,attrs='')=>button(label,name,attrs,'text context-link');
  const card=(name,glyph,body)=>`<section class="evolution-context-card"><h3>${icon(glyph)} ${name}</h3>${body}</section>`;

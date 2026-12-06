@@ -14,8 +14,8 @@ export function renderMaintenance(data,S,u) {
   const sorted = items => items.slice().sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '') || a.file.localeCompare(b.file));
   const view = ['list','pitfalls'].includes(S.maintenanceView)?S.maintenanceView:'list';
   const status = note => note.superseded ? 'superseded' : note.status;
-  // Two projections of the same filtered note collection. Journal entries only
-  // appear through explicit relations in note detail.
+  // Two projections of the same filtered note collection. Monthly facts stay
+  // separately readable as sources, including projects with no decision notes.
   const notes = sorted(data.notes.filter(match).filter(note => S.noteStatus === 'all' || status(note) === S.noteStatus));
   if (S.maintenanceSort === 'oldest') notes.reverse();
   if (S.maintenanceSort === 'references') notes.sort((a,b)=>b.inbound.length-a.inbound.length);
@@ -133,5 +133,6 @@ export function renderMaintenance(data,S,u) {
       return `<div class="evolution-decisions"><header class="decision-page-heading"><h1>维护记录</h1><p>查看采用方案、放弃的选择与长期经验，关联原始文档。</p></header><div class="decision-toolbar">${toolbar}</div><div class="inline-decision-workspace"><aside class="decision-list-rail">${list}</aside>${detail}<aside class="evolution-inspector">${right}</aside></div></div>`;
     }
   } else if (S.maintenanceSelection) detail=`<div class="maintenance-backdrop" data-action="maintenance-dismiss" aria-hidden="true"></div><aside class="maintenance-detail" aria-label="维护详情" tabindex="-1"><div class="decision-drawer-bar"><strong>记录不可用</strong>${button(icon('x'),'maintenance-close','aria-label="关闭维护详情"','icon ghost')}</div><div class="decision-drawer-body"><p>所选记录已移动或不再可读。</p></div></aside>`;
-  return `<div class="page maintenance-page decision-board-view ${view==='pitfalls' ? 'pitfalls-view':''}"><h1 class="sr-only">维护路径</h1><div class="decision-toolbar">${toolbar}</div>${data.warnings.length ? `<details class="maintenance-warnings"><summary>${data.warnings.length} 条来源或关联提示</summary>${data.warnings.map(w=>`<p>${esc(w.message)}</p>`).join('')}</details>`:''}<div class="maintenance-layout ${detail ? 'has-detail':''}"><section class="maintenance-content">${body}</section>${detail}</div></div>`;
+  const sources=data.entries.length ? `<details class="journal-sources decision-panel" ${data.notes.length ? '' : 'open'}><summary>原始维护日志 · ${data.entries.length} 条</summary><p class="muted small">按时间阅读实际修改与验证；此来源列表独立于上方的决策筛选。</p><div class="journal-source-list">${sorted(data.entries).map(entry=>open('entry',entry.key,`<time>${esc(entry.date || '日期未标注')}</time><span>${esc(entry.title)}</span>`,'journal-source-row')).join('')}</div></details>` : '';
+  return `<div class="page maintenance-page decision-board-view ${view==='pitfalls' ? 'pitfalls-view':''}"><h1 class="sr-only">维护路径</h1><div class="decision-toolbar">${toolbar}</div>${data.warnings.length ? `<details class="maintenance-warnings"><summary>${data.warnings.length} 条来源或关联提示</summary>${data.warnings.map(w=>`<p>${esc(w.message)}</p>`).join('')}</details>`:''}<div class="maintenance-layout ${detail ? 'has-detail':''}"><section class="maintenance-content">${body}${sources}</section>${detail}</div></div>`;
 }

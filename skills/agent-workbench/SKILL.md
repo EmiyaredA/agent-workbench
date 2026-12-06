@@ -40,8 +40,8 @@ node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> 
 ## 维护记录与工程决策
 
 - 重要修改用 `record --input <XML>` 留档，输入含 title、category、background、result，可补 verification、next 和关联文档。从[维护记录输入模板](assets/maintenance/record.xml)开始，字段和重试见[维护记录写作与更新](references/maintenance-records.md)。约束保存已自动留档，同一修改不重复 record。
-- 工程决定放 `.agents/notes/`，按[决策写作与流转](references/decision-notes.md)选择[模板](assets/notes/proposed.md)、更新状态和链接。完成后运行 `notes --action verify`；归档时再读[校验与归档](references/note-operations.md)。
-- 实际日志保存在 `docs/maintenance/`；日志和决定不自动成为项目约束。category 从 architecture、feature、bug-fix、simplification、process、testing 中选择。
+- 工程决定放 `.agent-workbench/notes/`，按[决策写作与流转](references/decision-notes.md)选择[模板](assets/notes/proposed.md)、更新状态和链接。完成后运行 `notes --action verify`；归档时再读[校验与归档](references/note-operations.md)。
+- 实际日志保存在 `.agent-workbench/maintenance/`；日志和决定不自动成为项目约束。category 从 architecture、feature、bug-fix、simplification、process、testing 中选择。
 
 命令输出 JSON；报错或非零退出时先处理具体错误，不报告成功。CLI 没有约束批准命令。
 
@@ -51,4 +51,4 @@ node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> 
 
 ## 项目演进
 
-用 `acceptance` 查询需求、追加开发与实测记录、留存 HTML 证据包并归档，读取[验收流程](references/acceptance.md)与 XML 示例。需求与验证共存于项目 `docs/需求/` 的 Markdown，关联决定后可在看板双向追溯。
+用 `acceptance` 查询需求、追加开发与实测记录、留存 HTML 证据包并归档，读取[验收流程](references/acceptance.md)与 XML 示例。需求与验证共存于项目 `.agent-workbench/requirements/` 的 Markdown，关联决定后可在看板双向追溯。

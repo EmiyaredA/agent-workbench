@@ -32,6 +32,80 @@ npm run demo -- --port 4174
 npm start -- --port 4180 --data /absolute/path/to/workbench-data
 ```
 
+## 从哪里开始使用
+
+侧栏底部的 **使用文档** 可以直接阅读本指南、目录结构和 HTTP 接口；手机上从顶部“切换项目”菜单选择“使用文档”。文档随工作台一起提供，不需要登记项目，也不依赖外网。
+
+### 统一管理资料的目录
+
+工作台使用 `.agent-workbench/` 集中管理项目协作资料。根 `AGENTS.md` 是 Agent 发现入口，详细约束从 `rules/index.md` 按任务展开。
+
+```text
+你的项目/
+├── AGENTS.md
+└── .agent-workbench/
+    ├── rules/
+    │   ├── index.md                 # 何时读取哪份规则
+    │   ├── architecture.md          # 架构边界与依赖约定
+    │   ├── development.md           # 开发约定
+    │   └── testing.md               # 验证与交付要求
+    ├── system/                     # 架构、系统设计等现状说明
+    ├── requirements/
+    │   ├── 进行中/成员权限.md        # 设计、开发、逐轮实测与审核
+    │   ├── 已完成/                  # 完成后归档，保留历史
+    │   └── 原型/                    # 按需求引用的 HTML 等原型
+    ├── maintenance/2026-12.md       # 修改背景、结果、验证与后续
+    ├── notes/                      # proposed / implemented / rejected / archived
+    ├── verification/               # 专题验收说明与来源材料
+    ├── evidence/                   # 每轮独立留存的报告与附件
+    └── architecture/               # 架构图版本与源码快照
+```
+
+`rules/` 保存当前有效约束；其他目录保存系统事实、计划、取舍和验证，按需读取，不会自动成为 Agent 指令。`src/`、`tests/`、产品说明与公开 API 文档仍按项目自身布局维护。完整文件示例与读取边界见[目录结构](directory-convention.md)。
+
+### 新项目接入
+
+1. 启动工作台，选择“登记项目”，填写已有目录。登记只保存映射，不创建项目文件。
+2. 在“约束 → 整体编辑”中选择默认模板或整理现有正文；从技术配置生成所需模块，查看整套差异后保存。默认模板只写约束，不替项目编造系统说明、需求或验收结果。
+3. 根 `AGENTS.md` 保留项目简述与 `.agent-workbench/rules/index.md` 的导航；架构边界、开发与交付要求按主题放入 `rules/`。模板保存同样遵循当前授权和项目审核要求。
+4. 让执行任务的 Agent 读取仓库内的 `skills/agent-workbench/SKILL.md`，并使用与看板相同的数据目录。Skill 可直接使用，无需先复制安装；仅登记项目不会自动给其他 Agent 安装 Skill 或触发留档。
+
+不需要预建整棵目录。小项目从入口和规则索引开始，其他资料随实际工作产生。已有项目可保留自己的公开契约，逐文件登记为只读参考，避免复制同一份正文。
+
+### Agent 每轮如何使用
+
+以下命令在工作台仓库根目录执行；`/你的项目绝对路径` 替换为实际已登记项目，默认数据目录与 `npm start` 一致。看板使用自定义 `--data` 时，CLI 也加相同的 `--data`。
+
+```sh
+# 先取项目入口、规则索引和模块列表，再读当前任务需要的正文
+node skills/agent-workbench/scripts/workbench.mjs context --project /你的项目绝对路径
+node skills/agent-workbench/scripts/workbench.mjs read --project /你的项目绝对路径 --file .agent-workbench/rules/development.md
+
+# 查询修改背景与需求，不加载全部历史
+node skills/agent-workbench/scripts/workbench.mjs journal --project /你的项目绝对路径 --query 关键词
+node skills/agent-workbench/scripts/workbench.mjs acceptance --project /你的项目绝对路径 --action list
+```
+
+| 实际发生的工作 | 留在哪里 | 工作台入口 |
+| --- | --- | --- |
+| 有效约束变化 | `rules/`；通过 change 或提案保存前后差异，自动追加维护日志 | 约束、变更记录 |
+| 重要代码或文档修改 | 用 record 输入记录背景、实际结果、验证和后续，写入当月 maintenance/ | 项目演进 → 维护记录 |
+| 一项需求的迭代 | 用 acceptance write 保存需求与标准，append 追加每轮实测；保留失败轮次 | 项目演进 → 需求与交付 |
+| 工程取舍 | notes/ 中保存问题、采用与放弃方案；校验生命周期和引用 | 项目演进 → 维护记录 |
+| 系统实现变化 | 更新 system/ 中对应说明，并关联需求与验证 | 项目演进 → 系统现状 |
+| 架构图变化 | architecture 导入候选，核对后在看板采用 | 架构 |
+
+记录输入从 Skill 的[维护记录模板](../skills/agent-workbench/assets/maintenance/record.xml)、[需求模板](../skills/agent-workbench/assets/acceptance/requirement.xml)和[验证轮次模板](../skills/agent-workbench/assets/acceptance/run.xml)开始。填写实际事实后交给 CLI；`read` 后保留 hash，更新时使用新的 operationId，相同请求重试使用原标识。字段、写入命令和证据要求见[维护记录指引](../skills/agent-workbench/references/maintenance-records.md)与[需求验收流程](../skills/agent-workbench/references/acceptance.md)。
+
+### 已有项目与空白记录排查
+
+在“项目演进 → 维护记录”的“原始维护日志”展开来源列表，即可按日期打开实际修改记录；没有工程决策笔记的项目也可阅读。此列表与决策筛选独立。
+
+工作台兼容原位读取旧 `docs/maintenance/`、`docs/需求/{进行中,已完成}/`、`.agents/notes/` 和指定旧系统文档；新维护日志写入 `.agent-workbench/maintenance/`。旧需求和决策可在原目录继续更新与归档。查询不会搬迁、合并或改写文件，新旧重复需求 ID 会提示冲突。需要迁移时先核对文件差异、相对链接与归档封印。
+
+“需求与交付”为空时，先确认选中了哪个项目：根工作区与独立子仓库分别读取自己的资料。再检查 requirements/ 中是否有需求文档、Agent 是否实际执行过留档命令，以及 CLI 和看板是否使用相同数据目录。Git 提交、聊天历史、普通迁移说明、`.local/` 附件和 TestWithProof 的运行结果不会自动变成这里的结构化需求。现有验收说明可放在 verification/ 并关联来源；补录历史应标明依据与缺口，不能补造已通过的实测。
+
+
 ## 可以做什么
 
 | 功能 | 当前行为 |
@@ -40,21 +114,21 @@ npm start -- --port 4180 --data /absolute/path/to/workbench-data
 | 项目约束 | 按文件阅读正文，目录展示文件结构；整体编辑支持新增／重命名／移除文件、当前文件预览、原地审核保存与整套模板复用。全局偏好保留独立入口 |
 | 变更记录 | 展示 Agent／CLI 留档的前后版本、来由与来源；时间线／清单共用记录，支持搜索、同页详情与待审提案审核 |
 | 维护路径 | 阅读 Agent／CLI 维护的背景、实际结果、验证、后续和取舍；修改或审核写入后自动留档 |
-| 维护记录 | 四视图共用 `.agents/notes`；Skill 指导写作与状态流转，CLI 校验格式、链接和封印，并按精确计划归档；看板只读展示 |
+| 维护记录 | 四视图共用 `.agent-workbench/notes`；Skill 指导写作与状态流转，CLI 校验格式、链接和封印，并按精确计划归档；看板只读展示 |
 | 查找与交接 | 搜索当前项目的文档与提案；Skill／CLI 按需读取规则和维护背景 |
 
 看板提供整套项目约束编辑、阅读、追溯与已有提案审核；单文件提案创建／正文修改和独立日志新增仍由 Agent／CLI 完成。用户授权直接修改时，可通过 CLI change 更新已登记约束，不必每次先走提案。每次保存旧版、新版、理由和来源，同步写维护日志，原文变化则停止；已完成请求重试不会覆盖之后的编辑。需要讨论或按项目约定人审时仍可创建提案，批准绑定原文和候选的具体版本。只读 HTTP 与 CLI 查询不会顺带执行恢复写入。维护记录笔记保存事实与取舍，状态变化不自动修改约束。
 
 约束提案的“已写入”和工程笔记的“已落地”是两种状态。历史记录、被否决的方案和待审候选不会自动成为有效指令。Markdown 中的原始 HTML 以文本呈现，图片显示为链接，不自动加载外部资源。
 
-维护记录默认打开架构基线。四个标签是同一批决策笔记的不同视图：基线突出当前决定与主题，时间线按笔记日期排列，避坑提取这些笔记中的备选／否决理由，清单列出全部决策。月份、类别、状态与关键词共用，切换视图保留筛选。实际迭代从“迭代日志”入口或决策关联进入，不混入决策时间线。方案稿、否决和历史状态分别标注。Agent／CLI 记录迭代时可指定类别、关联已有决策与文件；重试复用同一操作标识，不重复追加。详情中的决策、文档与迭代链接在同一个抽屉切换，支持浏览器前后退和预览／Markdown 切换。决策正文与状态仍由 Agent 维护，看板不提供决策编辑或归档操作。
+维护记录默认打开架构基线。四个标签是同一批决策笔记的不同视图：基线突出当前决定与主题，时间线按笔记日期排列，避坑提取这些笔记中的备选／否决理由，清单列出全部决策。月份、类别、状态与关键词共用，切换视图保留筛选。实际迭代从“原始维护日志”来源列表或决策关联进入，与决策时间线分开。方案稿、否决和历史状态分别标注。Agent／CLI 记录迭代时可指定类别、关联已有决策与文件；重试复用同一操作标识，不重复追加。详情中的决策、文档与迭代链接在同一个抽屉切换，支持浏览器前后退和预览／Markdown 切换。决策正文与状态仍由 Agent 维护，看板不提供决策编辑或归档操作。
 
 项目内只保留约束、变更记录和维护记录；全局也使用相同流程。变更记录默认展示变更清单，可切换到按月排列的迭代时间线，以连续纵轴和节点连接记录，桌面日期位于轴线左侧，手机日期移到记录上方；两种视图、搜索、状态筛选与当前页抽屉共用同一批记录。约束页按文件关联迭代，不拆散或复制正式 Markdown。新迭代、提案和手工维护日志必须选择六类标签之一；旧记录没有标签时显示“未标注”，不自动补造。项目从左侧切换。月份筛选与窄屏项目切换使用统一自定义菜单，支持键盘选择。
 
 ## 文件与状态
 
-- 项目固定来源：根 `AGENTS.md`、`.agent-workbench/rules/` 与 `docs/maintenance/`；模块先读 `index.md`。登记只需名称和已有目录。完整规则见 [目录约定](directory-convention.md)。
-- 维护日志固定读取和追加到 `docs/maintenance/`；不自动扫描 `.trellis` 或其他旧目录。
+- 项目固定来源：根 `AGENTS.md`、`.agent-workbench/rules/` 与 `.agent-workbench/maintenance/`；模块先读 `index.md`。登记只需名称和已有目录。完整规则见 [目录约定](directory-convention.md)。
+- 新维护日志追加到 `.agent-workbench/maintenance/`；兼容读取已有 `docs/maintenance/`。需求和决定的新位置及兼容范围见目录约定，不自动扫描 `.trellis`。
 - 索引引用的既有 README、契约或背景资料可在项目目录设置的 `referenceFiles` 中逐文件登记；只读打开，不加入有效约束或自动上下文。
 - 全局偏好登记一个已有 Markdown 文件，不自动修改任何 Agent 配置。
 - 演示 v4 为三项目补充具体取舍、明确的主题关联和验收场景，保留旧 demo／demo-v2／demo-v3 目录和其中的用户编辑，不迁移真实项目。
@@ -86,7 +160,7 @@ CLI 支持 `projects / context / read / journal / maintenance / propose / change
 
 ```sh
 node skills/agent-workbench/scripts/workbench.mjs notes --project PROJECT_ID --action verify
-node skills/agent-workbench/scripts/workbench.mjs notes --project PROJECT_ID --action archive --file .agents/notes/implemented/architecture/YYYY-MM-DD-old.md --successor .agents/notes/implemented/architecture/YYYY-MM-DD-new.md > /tmp/note-archive-plan.json
+node skills/agent-workbench/scripts/workbench.mjs notes --project PROJECT_ID --action archive --file .agent-workbench/notes/implemented/architecture/YYYY-MM-DD-old.md --successor .agent-workbench/notes/implemented/architecture/YYYY-MM-DD-new.md > /tmp/note-archive-plan.json
 node skills/agent-workbench/scripts/workbench.mjs notes --project PROJECT_ID --action apply --input /tmp/note-archive-plan.json
 ```
 
@@ -159,7 +233,7 @@ Node／HTTP／CLI／启动及离线包验收见此前记录；本轮内容编辑
 
 项目模板与维护 Skill 各有范围：默认模板的参数与模块关系位于 `templates/default/template.xml`，正文来自同目录 `rules/*.md`；输出项目入口、按任务索引、工程约定、开发与实测流程、playbook，以及 `技术栈/前端.md`、`后端.md`、`数据与存储.md` 中适用的模块。架构与系统设计在配置 Tab 中提供只读写作参考，不自动创建空的有效约束。已有相关文档继续保留。旧 `templates/project/` 保留历史文件，不再作为内置模板入口。新增技术选项必须补齐对应正文、依赖和组合测试，不列出尚无规则的选项。模板只生成项目约束，不包含维护历史或 Skill 文件。
 
-维护记录的写法与更新流程见 Skill 的[维护记录指引](../skills/agent-workbench/references/maintenance-records.md)，可从「Skill 接入」打开和复制[输入模板](../skills/agent-workbench/assets/maintenance/record.xml)。实际日志保留在项目 `docs/maintenance/YYYY-MM.md`，决定保留在 `.agents/notes/`。约束经 change、提案批准或整体编辑保存已自动留档，同一变化不再重复 record；其他重要代码／文档工作按 Skill 记录事实，不自动升级为约束。
+维护记录的写法与更新流程见 Skill 的[维护记录指引](../skills/agent-workbench/references/maintenance-records.md)，可从「Skill 接入」打开和复制[输入模板](../skills/agent-workbench/assets/maintenance/record.xml)。实际日志保留在项目 `.agent-workbench/maintenance/YYYY-MM.md`，决定保留在 `.agent-workbench/notes/`。约束经 change、提案批准或整体编辑保存已自动留档，同一变化不再重复 record；其他重要代码／文档工作按 Skill 记录事实，不自动升级为约束。
 
 
 维护记录写入前会检查标题、字段与标识能否完整解析，关联决策会自动核对格式、活跃链接或归档封印；错误返回后保留原文。旧日志存在未闭合代码块／注释，导致新条目无法独立解析时也会停止写入。约束修改在写正式文件之前预检日志。

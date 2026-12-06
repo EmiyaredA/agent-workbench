@@ -1,5 +1,5 @@
 <acceptance>
-  <file>docs/需求/进行中/项目成员权限.md</file>
+  <file>.agent-workbench/requirements/进行中/项目成员权限.md</file>
   <baseHash></baseHash>
   <operationId>create-member-permissions</operationId>
   <id>member-permissions</id>
@@ -10,7 +10,7 @@
   <verification><kind>ui</kind></verification>
   <design><confirmedAt>2026-11-26</confirmedAt></design>
   <closure>
-    <documents><document><file>docs/系统设计.md</file><status>pending</status></document></documents>
+    <documents><document><file>.agent-workbench/system/系统设计.md</file><status>pending</status></document></documents>
     <planning><status>pending</status></planning>
     <cleanup><status>pending</status></cleanup>
   </closure>

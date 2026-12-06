@@ -9,7 +9,7 @@ import { hash } from '../src/store.mjs';
 import { fixture } from './helpers.mjs';
 
 const input={title:'真实修改',category:'testing',background:'需要验证写入',result:'完成修改',operationId:'validated-record'};
-const noteFile='.agents/notes/implemented/testing/2026-11-25-check.md';
+const noteFile='.agent-workbench/notes/implemented/testing/2026-11-25-check.md';
 const note='# Agent Note: 验证\n\nStatus: implemented\n\n## Problem\n\n验证写入。\n\n## Decision\n\n校验记录结构。\n\n## Alternatives considered\n\n直接写入，但难以确认结果。\n\n## Consequences\n\n结构稳定，仍需核对事实。\n';
 const month=f=>path.relative(f.projectRoot,f.store.journalPath(f.project)).split(path.sep).join('/');
 
@@ -53,15 +53,15 @@ test('record checks only associated decision format and live links, leaving unre
   const f=fixture(t);f.write(noteFile,note.replace('Status: implemented','Status: proposed'));
   for(const association of [{decisionFiles:[noteFile]},{relatedFiles:[noteFile]},{topic:noteFile},{result:`[决定](../../${noteFile})`}])assert.throws(()=>f.store.record(f.project.id,{...input,...association}),/关联决策未通过校验/);assert.equal(f.store.journal(f.project.id).length,0);
   f.write(noteFile,note+'\n[缺失](missing.md)\n');assert.throws(()=>f.store.record(f.project.id,{...input,decisionFiles:[noteFile]}),/链接目标不存在/);
-  f.write('.agents/notes/implemented/process/2026-11-25-unrelated.md','# Invalid legacy note');
+  f.write('.agent-workbench/notes/implemented/process/2026-11-25-unrelated.md','# Invalid legacy note');
   f.write(noteFile,note);f.store.record(f.project.id,{...input,decisionFiles:[noteFile]});assert.equal(f.store.maintenance(f.project.id).notes.find(item=>item.file===noteFile).entryKeys.length,1);
 });
 
 test('an associated archived note must have a matching seal before recording a new event',t=>{
   const f=fixture(t);const file=noteFile.replace('/implemented/','/archived/');f.write(file,note.replace('Status: implemented\n','Status: implemented\nArchived: 2026-11-25\n'));
   assert.throws(()=>f.store.record(f.project.id,{...input,decisionFiles:[file]}),/缺少封印/);assert.equal(f.store.journal(f.project.id).length,0);
-  f.write('.agents/notes/archived/manifest.json','invalid JSON');assert.throws(()=>f.store.record(f.project.id,{...input,decisionFiles:[file]}),error=>error.status===400);
-  const text=fs.readFileSync(path.join(f.projectRoot,file),'utf8');f.write('.agents/notes/archived/manifest.json',JSON.stringify({version:1,files:{[file.slice('.agents/notes/'.length)]:'sha256:'+hash(text)}}));
+  f.write('.agent-workbench/notes/archived/manifest.json','invalid JSON');assert.throws(()=>f.store.record(f.project.id,{...input,decisionFiles:[file]}),error=>error.status===400);
+  const text=fs.readFileSync(path.join(f.projectRoot,file),'utf8');f.write('.agent-workbench/notes/archived/manifest.json',JSON.stringify({version:1,files:{[file.slice('.agent-workbench/notes/'.length)]:'sha256:'+hash(text)}}));
   f.store.record(f.project.id,{...input,decisionFiles:[file]});assert.equal(f.store.journal(f.project.id).length,1);
   f.write(file,text+'\nChanged');assert.throws(()=>f.store.record(f.project.id,{...input,operationId:'next',decisionFiles:[file]}),/哈希不符/);
   assert.equal(f.store.record(f.project.id,{...input,decisionFiles:[file]}).replayed,true,'completed history remains replayable after later edits');

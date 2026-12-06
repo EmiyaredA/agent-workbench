@@ -26,7 +26,7 @@ test('whole templates persist file paths and bodies as independent copies',t=>{
 });
 
 test('project templates preserve maintenance history and cannot copy logs or Skill files',t=>{
-  const f=fixture(t);const month='docs/maintenance/'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'}).slice(0,7)+'.md';
+  const f=fixture(t);const month='.agent-workbench/maintenance/'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'}).slice(0,7)+'.md';
   const history='# 项目维护日志\n\n## 2026-11-01 · 原有记录\n\n- **结果**：HISTORY_STAYS_WITH_PROJECT\n';f.write(month,history);
   const template=f.store.templates().find(item=>item.id==='default');
   const request={...template,projectId:f.project.id,baseHash:f.store.constraintSet(f.project.id).baseHash};

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { decisionRoot, requirementRoot } from "./layout.mjs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -158,8 +159,8 @@ function validate(model) {
     }
   }
   for (const d of list(model.decisions?.decision))
-    if (!relative(d.file).startsWith(".agents/notes/"))
-      fail("决定链接须指向 .agents/notes");
+    if (!decisionRoot(relative(d.file)))
+      fail("决定链接须指向 .agent-workbench/notes（兼容已有 .agents/notes）");
   if (model.prototypeFile) relative(model.prototypeFile);
   if (
     model.review &&
@@ -206,8 +207,8 @@ export class Acceptance {
     return this.store.project(id);
   }
   target(id, file) {
-    if (!/^docs\/需求\/(进行中|已完成)\/.+\.md$/.test(relative(file)))
-      fail("需求文件须在 docs/需求/进行中 或 已完成");
+    if (!requirementRoot(relative(file)) || !file.endsWith(".md"))
+      fail("需求文件须在 .agent-workbench/requirements/进行中 或 已完成（兼容已有 docs/需求）");
     return this.store.safe(this.project(id), file, false);
   }
   snapshot(id) {
@@ -340,7 +341,7 @@ export class Acceptance {
     const decisions = [
       ...list(model.decisions?.decision).map((d) => d.file),
       ...markdownLinks(content, file).filter((f) =>
-        f.startsWith(".agents/notes/"),
+        decisionRoot(f),
       ),
     ];
     const catalog = this.store.catalog(id);

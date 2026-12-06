@@ -44,6 +44,15 @@ test('demo refuses a workspace with registered real projects without changing fi
   assert.equal(fs.existsSync(path.join(f.data,'demo-projects')),false);
 });
 
+test('demo boundary resolves equivalent temporary directory aliases before checking containment',t=>{
+  const f=fixture(t),real=path.join(f.root,'real-demo'),alias=path.join(f.root,'demo-alias');
+  fs.mkdirSync(real);fs.symlinkSync(real,alias,'dir');
+  const store=new Workbench(alias);seedDemo(store);
+  assert.ok(store.registry.projects.every(project=>project.root.startsWith(real+path.sep)));
+  const work=store.registry.projects.find(project=>project.name==='agent-workbench');
+  assert.ok(new Acceptance(store).list(work.id).items.some(item=>item.model.id==='member-permissions'&&item.model.runs.run.length>=2));
+});
+
 
 test('decision-centered demo has explicit, topic-specific links and readable comparison sections',t => {
   const f=fixture(t);const store=new Workbench(path.join(f.root,'decision-demo'));seedDemo(store);

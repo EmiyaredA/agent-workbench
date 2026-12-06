@@ -5,9 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { noteShape as shape, validNoteDate as validDate, noteFormatErrors } from './note-format.mjs';
 import { atomic, exclusive, info } from './io.mjs';
 import { categories, markdownLinks } from './maintenance.mjs';
+import { decisionDirs, decisionRoot } from './layout.mjs';
 
-const directory = '.agents/notes';
-const manifestFile = `${directory}/archived/manifest.json`;
 const seal = value => value === null ? null : 'sha256:' + createHash('sha256').update(value).digest('hex');
 const fail = message => { throw Error(message); };
 function projectFor(store,id) {
@@ -22,7 +21,7 @@ function read(store,project,file) {
   const bytes=fs.readFileSync(target); if (bytes.length > 1_000_000) fail(`文件超过1 MB：${file}`);
   return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 }
-function parseManifest(raw) {
+function parseManifest(raw, directory) {
   if (raw === null) return {version:1,files:{}};
   const value = JSON.parse(raw);
   if (value?.version !== 1 || !value.files || typeof value.files !== 'object' || Array.isArray(value.files)) fail('归档 manifest 格式无效');
@@ -46,7 +45,7 @@ function inventory(store,project) {
       else if (/\.md$/i.test(item.name)) files.push(file);
     }
   }
-  walk(directory,0); return files;
+  for (const directory of decisionDirs) walk(directory,0); return files;
 }
 export const noteErrors=(file,content)=>noteFormatErrors(file,content,categories);
 
@@ -56,8 +55,9 @@ export function verifyNote(store,id,file) {
     const project=projectFor(store,id);const content=read(store,project,file);
     if(content===null)return {ok:false,errors:[`${file}: 决策文件不存在`]};
     errors.push(...noteErrors(file,content));
+    const directory=decisionRoot(file);
     if(file.startsWith(directory+'/archived/')) {
-      const manifest=parseManifest(read(store,project,manifestFile));
+      const manifest=parseManifest(read(store,project,`${directory}/archived/manifest.json`),directory);
       if(manifest.files[file.slice(directory.length+1)]!==seal(content))errors.push(`${file}: 缺少封印或哈希不符`);
     } else for(const target of markdownLinks(content,file)) {
       try {if(read(store,project,target)===null)errors.push(`${file}: 链接目标不存在 ${target}`);}catch(error){errors.push(`${file}: ${error.message}`);}
@@ -74,10 +74,11 @@ export function verifyNotes(store,id,{baseRef='HEAD'}={}) {
     const receipt=JSON.parse(fs.readFileSync(path.join(receipts,name),'utf8'));
     if (receipt.plan?.projectId === id && !receipt.complete) errors.push(`归档尚未完成，请用原计划恢复：${name}`);
   }
-  const manifest = parseManifest(read(store,project,manifestFile));
+  const manifests=new Map(decisionDirs.map(directory=>[directory,parseManifest(read(store,project,`${directory}/archived/manifest.json`),directory)]));
   for (const file of files) {
     // Local instruction files are not decision notes and are never modified here.
     if (/\/(?:AGENTS|CLAUDE)\.md$/.test(file)) continue;
+    const directory=decisionRoot(file),manifest=manifests.get(directory);
     const content = read(store,project,file); errors.push(...noteErrors(file,content));
     if (file.startsWith(`${directory}/archived/`)) {
       if (manifest.files[file.slice(directory.length+1)] !== seal(content)) errors.push(`${file}: 缺少封印或哈希不符`);
@@ -86,12 +87,12 @@ export function verifyNotes(store,id,{baseRef='HEAD'}={}) {
       catch(error) { errors.push(`${file}: ${error.message}`); }
     }
   }
-  for (const [key,hash] of Object.entries(manifest.files)) if (seal(read(store,project,`${directory}/${key}`)) !== hash) errors.push(`${key}: 封印目标缺失或内容变化`);
+  for (const [directory,manifest] of manifests) for (const [key,hash] of Object.entries(manifest.files)) if (seal(read(store,project,`${directory}/${key}`)) !== hash) errors.push(`${directory}/${key}: 封印目标缺失或内容变化`);
   const catalog=store.catalog(id);
   for (const warning of catalog.warnings) errors.push(`登记来源扫描不完整：${warning.message}`);
   for (const doc of catalog.docs) {
-    if (doc.file.startsWith(directory+'/')) continue;
-    for (const target of markdownLinks(read(store,project,doc.file),doc.file)) if (target.startsWith(directory+'/')) {
+    if (decisionRoot(doc.file)) continue;
+    for (const target of markdownLinks(read(store,project,doc.file),doc.file)) if (decisionRoot(target)) {
       try { if (read(store,project,target) === null) errors.push(`${doc.file}: 决策链接目标不存在 ${target}`); }
       catch(error) { errors.push(`${doc.file}: ${error.message}`); }
     }
@@ -104,13 +105,16 @@ export function verifyNotes(store,id,{baseRef='HEAD'}={}) {
     try { commit=git(['rev-parse','--verify',`${baseRef}^{commit}`]); }
     catch { errors.push(`归档历史基线不可解析：${baseRef}`); }
     if (commit) {
-      const rel=path.relative(repo,path.join(project.root,manifestFile)).split(path.sep).join('/');
-      let baseline;
-      try { baseline=git(['show',`${commit}:${rel}`]); } catch { /* no manifest in this baseline */ }
-      if (baseline) {
-        const old=parseManifest(baseline);
-        for (const [key,hash] of Object.entries(old.files)) if (manifest.files[key] !== hash) errors.push(`${key}: 相对 ${baseRef} 修改或移除了封印`);
-      } else warnings.push(`基线 ${baseRef} 没有封印清单，尚不能核对历史条目`);
+      for (const [directory,manifest] of manifests) {
+        const manifestFile=`${directory}/archived/manifest.json`;
+        const rel=path.relative(repo,path.join(project.root,manifestFile)).split(path.sep).join('/');
+        let baseline;
+        try { baseline=git(['show',`${commit}:${rel}`]); } catch { /* no manifest in this baseline */ }
+        if (baseline) {
+          const old=parseManifest(baseline,directory);
+          for (const [key,hash] of Object.entries(old.files)) if (manifest.files[key] !== hash) errors.push(`${directory}/${key}: 相对 ${baseRef} 修改或移除了封印`);
+        } else if (files.some(file=>file.startsWith(directory+'/'))) warnings.push(`基线 ${baseRef} 没有 ${directory} 封印清单，尚不能核对历史条目`);
+      }
     }
   }
   return {ok:errors.length===0,notes:files.length,errors,warnings};
@@ -118,6 +122,7 @@ export function verifyNotes(store,id,{baseRef='HEAD'}={}) {
 
 export function planArchive(store,id,{file,successor,date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'})}) {
   const project = projectFor(store,id); const match = shape(file ?? '');
+  const directory=decisionRoot(file),manifestFile=`${directory}/archived/manifest.json`;
   if (!match || match[1] !== 'implemented' || !categories.includes(match[2])) fail('只能归档 implemented/六类主题 下的笔记');
   if (!validDate(date)) fail('归档日期无效');
   const source = read(store,project,file);
@@ -133,7 +138,7 @@ export function planArchive(store,id,{file,successor,date=new Date().toLocaleDat
     if (successorContent === null) fail('接管笔记不存在');
     const problems=noteErrors(successor,successorContent); if (problems.length) fail(problems.join('\n'));
   }
-  const manifestRaw=read(store,project,manifestFile); const manifest=parseManifest(manifestRaw);
+  const manifestRaw=read(store,project,manifestFile); const manifest=parseManifest(manifestRaw,directory);
   // Verify all existing seals before extending the archive. Never regenerate broken seals.
   const existing=verifyNotes(store,id);
   if (!existing.ok) fail(existing.errors.join('\n'));
@@ -158,7 +163,7 @@ export function planArchive(store,id,{file,successor,date=new Date().toLocaleDat
   const catalog=store.catalog(id); if (catalog.warnings.length) fail('来源扫描不完整，先处理警告再归档');
   const inbound=[];
   for (const doc of catalog.docs) {
-    if (doc.file === file || doc.file.startsWith(`${directory}/archived/`)) continue;
+    if (doc.file === file || (decisionRoot(doc.file) && doc.file.startsWith(`${decisionRoot(doc.file)}/archived/`))) continue;
     if (markdownLinks(read(store,project,doc.file),doc.file).includes(file)) inbound.push(doc.file);
   }
   return {version:1,projectId:id,root:project.root,file,target,successor:successor ?? null,date,changes,inbound,

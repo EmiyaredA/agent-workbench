@@ -42,6 +42,15 @@ test('mutations require same-origin UI nonce and invalid JSON is rejected',async
   assert.equal((await f.request(route,{},'POST',{'X-Workbench-Nonce':'wrong'})).status,403);
   assert.equal((await f.request(route,[])).status,400);
 });
+test('built-in help reads bundled documentation without depending on a project or widening project access',async t=>{
+  const f=await service(t);
+  for(const file of ['docs/usage.md','docs/directory-convention.md','docs/api.md']){
+    const response=await fetch(f.base+'/api/help?file='+encodeURIComponent(file));assert.equal(response.status,200);
+    const doc=await response.json();assert.equal(doc.file,file);assert.equal(doc.content,fs.readFileSync(file,'utf8'));
+  }
+  assert.match((await fetch(f.base+'/api/help').then(r=>r.json())).content,/从哪里开始使用/);
+  for(const file of ['AGENTS.md','/etc/passwd','docs/../AGENTS.md','docs//usage.md','docs/./usage.md','docs\\usage.md','docs/not-found.md','src/server.mjs','.runtime/workbench/projects.json'])assert.equal((await fetch(f.base+'/api/help?file='+encodeURIComponent(file))).status,404,file);
+});
 test('project registration and settings reject custom source directories',async t => {
   const f = await service(t);
   for (const [key,value] of Object.entries({ruleFiles:['old.md'],ruleRoots:['docs/agent'],journalDir:'logs'})) {
@@ -52,7 +61,7 @@ test('project registration and settings reject custom source directories',async 
   }
   assert.equal((await f.request(`/api/projects/${f.project.id}`,{name:'Renamed',referenceFiles:[]},'PATCH')).status,200);
   const catalog=await fetch(f.base+`/api/projects/${f.project.id}`).then(r=>r.json());
-  assert.equal(catalog.project.name,'Renamed');assert.equal(catalog.project.journalDir,'docs/maintenance');
+  assert.equal(catalog.project.name,'Renamed');assert.equal(catalog.project.journalDir,'.agent-workbench/maintenance');
 });
 test('direct changes require the UI nonce and expose history without duplicating snapshot bodies in state',async t=>{
   const f=await service(t); f.write('AGENTS.md','# Before');

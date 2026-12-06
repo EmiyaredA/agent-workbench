@@ -9,7 +9,7 @@ import {atomic} from './io.mjs';
 const readConfig = text => JSON.parse(text);
 export function seedMigrationReport(store) {
  const project=store.registry.projects.find(p=>p.demo&&p.name==='agent-workbench');
- if(!project||!path.resolve(project.root).startsWith(path.resolve(store.dataDir)+path.sep))return;
+ if(!project||!fs.realpathSync(project.root).startsWith(fs.realpathSync(store.dataDir)+path.sep))return;
  const service=new Acceptance(store),item=service.list(project.id).items.find(i=>i.model.id==='config-migration');
  if(!item||(item.model.runs?.run??[]).some(r=>r.id==='config-report-v2'))return;
  const dir='docs/实测/配置迁移-v2',write=(file,data)=>atomic(store.safe(store.project(project.id),dir+'/'+file,false),data);

@@ -9,6 +9,9 @@ fs.mkdirSync('dist',{recursive:true});
 // Replace only generated program files; preserve any workspace data in dist/.runtime.
 for (const name of ['src','web','skills','templates','scripts','node_modules']) fs.rmSync(path.join('dist',name),{recursive:true,force:true});
 for (const name of ['start.mjs','src','web','skills','templates','LICENSE','NOTICE']) fs.cpSync(name,path.join('dist',name),{recursive:true});
+// The in-app guide reads the same Markdown as the source checkout, including linked docs.
+fs.rmSync('dist/docs',{recursive:true,force:true});
+fs.cpSync('docs','dist/docs',{recursive:true,filter:(source)=>fs.statSync(source).isDirectory() || source.endsWith('.md')});
 fs.mkdirSync('dist/scripts',{recursive:true});
 fs.copyFileSync('scripts/runtime.mjs','dist/scripts/runtime.mjs');
 for (const [name, entry] of runtimePackages('.')) {
@@ -24,7 +27,7 @@ manifest.scripts = { start:'node start.mjs',demo:'node start.mjs --demo',agent:'
 delete manifest.devDependencies;
 manifest.bin = { 'agent-workbench':'start.mjs' };
 manifest.bundledDependencies = Object.keys(manifest.dependencies);
-manifest.files = ['start.mjs','scripts/runtime.mjs','src','web','skills','templates','README.md','LICENSE','NOTICE','npm-shrinkwrap.json'];
+manifest.files = ['start.mjs','scripts/runtime.mjs','src','web','skills','templates','docs','README.md','LICENSE','NOTICE','npm-shrinkwrap.json'];
 fs.writeFileSync('dist/package.json',JSON.stringify(manifest,null,2)+'\n');
 const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
 lock.packages = Object.fromEntries(Object.entries(lock.packages).filter(([,entry]) => !entry.dev));

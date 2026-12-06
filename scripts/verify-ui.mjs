@@ -15,8 +15,8 @@ const original = '# 项目约束\n\n本文件保存项目的长期偏好与工�
 atomic(path.join(projectRoot,'AGENTS.md'),original);
 atomic(path.join(projectRoot,'docs/api.md'),'# 公开契约参考\n\n既有契约只读打开，保持文档职责。\n');
 atomic(path.join(projectRoot,'.agent-workbench/rules/frontend.md'),'# 前端约束\n\n- 页面以文档内容为主。\n- 使用系统字体，支持离线阅读。\n');
-atomic(path.join(projectRoot,'.agents/notes/implemented/architecture/2026-11-24-file-first.md'),'# Agent Note: 文件作为正式来源\n\nStatus: implemented\n\n## Problem\n\n更换 Agent 后仍需理解过去的决定。\n\n## Decision\n\n正式约束保存在项目 Markdown 中。\n\n## Alternatives considered\n\n独立数据库方便检索，但增加迁移成本。\n\n## Consequences\n\n文件便于交接；首版不提供语义知识图谱。\n\n## 关联文档\n\n[项目 AGENTS.md](../../../../AGENTS.md)\n');
-atomic(path.join(projectRoot,'.agents/notes/rejected/architecture/2026-11-23-observer.md'),'# Agent Note: 常驻观察服务\n\nStatus: rejected — 首版无需额外推理\n\n## Problem\n\n需要提出新约束。\n\n## Proposal\n\n常驻观察工具事件。\n\n## Alternatives considered\n\n当前 Agent 按需提出候选。\n\n## Risks\n\n增加运行负担。\n');
+atomic(path.join(projectRoot,'.agent-workbench/notes/implemented/architecture/2026-11-24-file-first.md'),'# Agent Note: 文件作为正式来源\n\nStatus: implemented\n\n## Problem\n\n更换 Agent 后仍需理解过去的决定。\n\n## Decision\n\n正式约束保存在项目 Markdown 中。\n\n## Alternatives considered\n\n独立数据库方便检索，但增加迁移成本。\n\n## Consequences\n\n文件便于交接；首版不提供语义知识图谱。\n\n## 关联文档\n\n[项目 AGENTS.md](../../../../AGENTS.md)\n');
+atomic(path.join(projectRoot,'.agent-workbench/notes/rejected/architecture/2026-11-23-observer.md'),'# Agent Note: 常驻观察服务\n\nStatus: rejected — 首版无需额外推理\n\n## Problem\n\n需要提出新约束。\n\n## Proposal\n\n常驻观察工具事件。\n\n## Alternatives considered\n\n当前 Agent 按需提出候选。\n\n## Risks\n\n增加运行负担。\n');
 const globalFile = path.join(temporary,'global.md'); atomic(globalFile,'# 全局偏好\n\n- 使用中文简洁沟通。\n');
 const {server,store} = createApp({dataDir:path.join(temporary,'state')});
 server.listen(0,'127.0.0.1'); await once(server,'listening');
@@ -72,7 +72,7 @@ try {
   await page.locator('[data-action=global]').click(); await fill('file',globalFile); await submit(); await waitFormClosed();
   await page.locator('.header [data-action=settings]').click(); await capture('02-configure-sources');
   assert.equal(await dialog().locator('[name=ruleFiles],[name=ruleRoots],[name=journalDir]').count(),0); await fill('referenceFiles','docs/api.md'); await submit(); await waitFormClosed();
-  assert.equal(store.project(projectId).journalDir,'docs/maintenance'); check('configure global source and references with fixed project directories');
+  assert.equal(store.project(projectId).journalDir,'.agent-workbench/maintenance'); check('configure global source and references with fixed project directories');
 
   assert.deepEqual(store.project(projectId).referenceFiles,['docs/api.md']);
   assert.equal(await page.locator('.file-button[data-file="docs/api.md"]').count(),0);

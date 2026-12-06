@@ -372,7 +372,7 @@ export const demoProjects = [
         "problem": "最初只有单个示例目录。",
         "choice": "曾使用固定路径，现改为登记来源后按需读取。",
         "consequence": "保留演进背景，不作为当前方案。",
-        "supersededBy": ".agents/notes/implemented/architecture/2026-11-24-file-first.md",
+        "supersededBy": ".agent-workbench/notes/implemented/architecture/2026-11-24-file-first.md",
         "alternatives": [
           {
             "title": "遍历全部磁盘目录发现方便",
@@ -448,7 +448,7 @@ export const demoProjects = [
         "slug": "decision-views",
         "title": "同一批决策提供四种阅读视图",
         "problem": "用户切换四个标签时，时间线出现另一套日志，无法连续追踪同一篇决定。",
-        "choice": "架构基线、演进时间线、避坑智库与决策清单都从同一批 .agents/notes 派生；共用筛选，打开同一源文件。journal 作为关联背景单独阅读。",
+        "choice": "架构基线、演进时间线、避坑智库与决策清单都从同一批 .agent-workbench/notes 派生；共用筛选，打开同一源文件。journal 作为关联背景单独阅读。",
         "alternatives": [
           {
             "title": "把 mini journal 作为默认演进时间线",

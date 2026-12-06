@@ -58,6 +58,17 @@ export function createApp({ demo = false, dataDir = path.join(root,'.runtime',de
       res.writeHead(200,{'Content-Type':pathname.endsWith('.html')?'text/html; charset=utf-8':pathname.endsWith('.css')?'text/css':'text/javascript'});return res.end(fs.readFileSync(target));
     }
     if (req.method === 'GET' && pathname === '/api/session') return send(res, 200, { nonce, demo, dataDir: store.dataDir, root, version: '0.1.0', layout: projectLayout });
+    if (req.method === 'GET' && pathname === '/api/help') {
+      const file=url.searchParams.get('file') ?? 'docs/usage.md';
+      if (!(file==='README.md' || /^(?:docs|templates)\/.+\.md$/.test(file)) || file.split('/').some(part=>!part || part==='.' || part==='..' || part.includes('\\'))) throw new Fault('使用文档未开放',404);
+      let target=root;
+      for (const part of file.split('/')) {
+        target=path.join(target,part);
+        if(!fs.existsSync(target) || fs.lstatSync(target).isSymbolicLink()) throw new Fault('使用文档未找到',404);
+      }
+      if(!fs.statSync(target).isFile() || fs.statSync(target).size>1_000_000) throw new Fault('使用文档无法读取',404);
+      return send(res,200,{file,content:fs.readFileSync(target,'utf8')});
+    }
     if (req.method === 'GET' && pathname === '/api/skill') {
       const allowed = ['SKILL.md','references/acceptance.md','assets/acceptance/requirement.xml','assets/acceptance/run.xml','references/architecture.md','assets/architecture/version.xml','references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml','references/decision-notes.md','references/note-operations.md','assets/notes/proposed.md','assets/notes/implemented.md','assets/notes/rejected.md'].map(file=>'skills/agent-workbench/'+file);
       const file = url.searchParams.get('file') ?? allowed[0];

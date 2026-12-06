@@ -9,7 +9,7 @@ import { sections, markdownLinks } from '../src/maintenance.mjs';
 import { createApp } from '../src/server.mjs';
 import { fixture } from './helpers.mjs';
 const note = (title,status='implemented',extra='')=>`# Agent Note: ${title}\n\nStatus: ${status}\n\n${extra}\n\n## Problem\n\n跨 Agent 交接。\n\n## Decision\n\n项目 Markdown 保存事实。\n\n## Alternatives considered\n\n数据库增加维护成本。\n\n## Consequences\n\n可迁移，但需处理冲突。\n`;
-const file = '.agents/notes/implemented/architecture/2026-10-02-files.md';
+const file = '.agent-workbench/notes/implemented/architecture/2026-10-02-files.md';
 
 test('sections and links parse Markdown structure without reading fenced examples',()=>{
   const raw='## 背景\n\n真实背景\n\n```md\n## Decision\n假的章节 [假链接](fake.md)\n```\n\n## 采用的方案\n\n真实方案 [文档](../rules/a.md#part)\n\n## 曾考虑的备选\n\n保留代价。\n\n[外部](https://example.com) [越界](../../../outside.md)';
@@ -19,10 +19,10 @@ test('sections and links parse Markdown structure without reading fenced example
 });
 test('four views share exact relations and distinguish dates, archive and replacement',t=>{
   const f=fixture(t); f.write('AGENTS.md',`# Root\n\n[文件方案](${file})`); f.write(file,note('文件方案'));
-  f.write('.agents/notes/implemented/process/2026-09-01-old.md',note('旧流程','implemented',`superseded_by: ${file}`));
-  f.write('.agents/notes/archived/testing/2026-08-01-sealed.md',note('归档快照','implemented','Archived: 2026-11-24'));
-  f.write('.agents/notes/rejected/feature/2026-10-02-files.md',note('同名不同方案','rejected'));
-  f.write('docs/maintenance/2026-11.md',`# Journal\n\n## 2026-11-24 · 真正落地\n\n- **结果**：完成文件读取。\n- **验证**：读取测试通过。\n- **后续**：观察规模。\n\n[决定](../../${file}) [缺失](../../.agents/notes/implemented/architecture/missing.md)\n\n## 未标日期的交接\n\n后续检查 2026-11-30。`);
+  f.write('.agent-workbench/notes/implemented/process/2026-09-01-old.md',note('旧流程','implemented',`superseded_by: ${file}`));
+  f.write('.agent-workbench/notes/archived/testing/2026-08-01-sealed.md',note('归档快照','implemented','Archived: 2026-11-24'));
+  f.write('.agent-workbench/notes/rejected/feature/2026-10-02-files.md',note('同名不同方案','rejected'));
+  f.write('.agent-workbench/maintenance/2026-11.md',`# Journal\n\n## 2026-11-24 · 真正落地\n\n- **结果**：完成文件读取。\n- **验证**：读取测试通过。\n- **后续**：观察规模。\n\n[决定](../../${file}) [缺失](../../.agent-workbench/notes/implemented/architecture/missing.md)\n\n## 未标日期的交接\n\n后续检查 2026-11-30。`);
   const data=f.store.maintenance(f.project.id); const selected=data.notes.find(n=>n.file===file);
   assert.equal(selected.date,'2026-10-02'); assert.equal(selected.inbound.length,3); assert.equal(selected.entryKeys.length,1);
   assert.equal(data.entries.find(e=>e.title==='真正落地').date,'2026-11-24');
@@ -40,7 +40,7 @@ test('record persists portable links, stable keys and exact idempotency across r
   const first=f.store.record(f.project.id,input);
   const text=fs.readFileSync(path.join(f.projectRoot,first.file),'utf8');
   assert.ok(text.includes('[2026-10-02-files.md]')); assert.ok(text.includes('awb-record:'));
-  const old='docs/maintenance/2026-01.md'; fs.renameSync(path.join(f.projectRoot,first.file),path.join(f.projectRoot,old));
+  const old='.agent-workbench/maintenance/2026-01.md'; fs.renameSync(path.join(f.projectRoot,first.file),path.join(f.projectRoot,old));
   const restarted=new Workbench(f.data); const second=restarted.record(f.project.id,input);
   assert.equal(second.replayed,true); assert.equal(second.file,old); assert.equal(restarted.journal(f.project.id).length,1);
   assert.throws(()=>restarted.record(f.project.id,{...input,result:'不同内容'}),error=>error.status===409);
@@ -94,8 +94,8 @@ test('same operation retried in concurrent CLI processes is recorded once',async
 
 test('archive marks and invalid replacement targets remain explicit without guessing',t=>{
   const f=fixture(t);f.write(file,note('原始方案','implemented','superseded_by: ../outside.md'));
-  f.write('.agents/notes/implemented/process/2026-10-01-marked.md',note('归档标记','implemented','Archived: 2026-11-24'));
-  f.write('.agents/notes/implemented/process/2026-10-02-code.md',note('代码示例','implemented',`\`\`\`yaml\nsuperseded_by: ${file}\n\`\`\``));
+  f.write('.agent-workbench/notes/implemented/process/2026-10-01-marked.md',note('归档标记','implemented','Archived: 2026-11-24'));
+  f.write('.agent-workbench/notes/implemented/process/2026-10-02-code.md',note('代码示例','implemented',`\`\`\`yaml\nsuperseded_by: ${file}\n\`\`\``));
   const data=f.store.maintenance(f.project.id);
   assert.equal(data.notes.find(n=>n.title==='归档标记').status,'archived');
   assert.equal(data.notes.find(n=>n.title==='原始方案').superseded,false);
@@ -109,6 +109,6 @@ test('alternatives stay separate with authored reasons and no invented adoption 
   const data=f.store.maintenance(f.project.id);const alternatives=data.notes[0].alternatives;
   assert.deepEqual(alternatives.map(item=>item.title),['数据库','常驻服务','独立索引','文件直读']);
   assert.equal(alternatives[0].reason,'增加部署成本。');assert.equal(alternatives[2].reason,'会产生第二份状态。');
-  f.write('.agents/notes/rejected/feature/2026-11-24-rejected.md',note('已否决方案','rejected — 额外进程超出实际需求。'));
+  f.write('.agent-workbench/notes/rejected/feature/2026-11-24-rejected.md',note('已否决方案','rejected — 额外进程超出实际需求。'));
   assert.equal(f.store.maintenance(f.project.id).notes.find(n=>n.title==='已否决方案').rejectionReason,'额外进程超出实际需求。');
 });

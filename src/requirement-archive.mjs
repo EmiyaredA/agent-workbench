@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { requirementRoot, decisionRoot } from './layout.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {body} from './acceptance.mjs';
@@ -15,8 +16,8 @@ export function archiveRequirement(service,id,key,date,baseHash,dryRun=false){
   if(item.legacy)throw Error('旧需求请先补齐结构化验证与审核记录再归档');
   if(item.effectiveStatus!=='completed')throw Error('仅可归档当前版本已完成的需求');
   if(item.hash!==baseHash)throw Error('需求已变化，请重读后归档');
-  if(item.file.startsWith('docs/需求/已完成/'))return {file:item.file,replayed:true};
-  const target='docs/需求/已完成/'+date+'-'+path.posix.basename(item.file);
+  if(requirementRoot(item.file)?.endsWith('/已完成'))return {file:item.file,replayed:true};
+  const target=path.posix.dirname(requirementRoot(item.file))+'/已完成/'+date+'-'+path.posix.basename(item.file);
   if(fs.existsSync(service.target(id,target)))throw Error('归档目标已存在');
   const changes=[];
   for(const doc of store.catalog(id).docs){
@@ -26,7 +27,7 @@ export function archiveRequirement(service,id,key,date,baseHash,dryRun=false){
     const [link,anchor]=url.split('#');if(path.posix.normalize(path.posix.join(path.posix.dirname(doc.file),link))!==item.file)return match;
     return ']('+path.posix.relative(path.posix.dirname(doc.file),target)+(anchor?'#'+anchor:'')+')';
    });
-   if(after!==before){if(doc.file.startsWith('.agents/notes/archived/'))throw Error('已封印历史笔记引用保持原样，请记录替代关系：'+doc.file);if(store.isRule(project,doc.file))throw Error('归档涉及活动约束中的链接，请先审核该约束差异：'+doc.file);changes.push({file:doc.file,before:hash(before),after});}
+   if(after!==before){if(decisionRoot(doc.file) && doc.file.startsWith(decisionRoot(doc.file)+'/archived/'))throw Error('已封印历史笔记引用保持原样，请记录替代关系：'+doc.file);if(store.isRule(project,doc.file))throw Error('归档涉及活动约束中的链接，请先审核该约束差异：'+doc.file);changes.push({file:doc.file,before:hash(before),after});}
   }
   const model=structuredClone(item.model);model.closure={...model.closure,completedAt:date};
   const retro=`> **回溯信息（归档）**\n> - 状态：已完成（${date}）；合并：${model.closure.mergeCommit??'未记录'}；上线：${model.closure.release??'未记录'}\n> - 确认：${model.design?.confirmedAt??'未记录'}\n> - 完成：${date}\n> - 被测代码版本：${model.version}\n> - 设计与实现的差异：${model.closure.deviation??'未记录'}\n> - 后续：${model.closure.planningFile??'见交付与后续'}\n\n`;

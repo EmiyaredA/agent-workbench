@@ -18,7 +18,7 @@ export function seedAcceptance(store) {
         d.status === "implemented" &&
         d.file.includes("file-first"),
     );
-  const file = "docs/需求/进行中/项目成员权限.md";
+  const file = ".agent-workbench/requirements/进行中/项目成员权限.md";
   const criteria = [
     { id: "member", text: "普通成员无法修改配置" },
     { id: "admin", text: "管理员可正常保存配置" },
@@ -26,23 +26,23 @@ export function seedAcceptance(store) {
     { id: "session", text: "角色变更后原会话权限更新" },
   ];
   atomic(
-    path.join(project.root, "docs/证据/权限请求.txt"),
+    path.join(project.root, ".agent-workbench/verification/证据/权限请求.txt"),
     "虚构演示证据\nPOST /api/project/config\n身份 普通成员\n期望 403，实际 403\n",
   );
   atomic(
-    path.join(project.root, "docs/需求/原型/成员权限.html"),
+    path.join(project.root, ".agent-workbench/requirements/原型/成员权限.html"),
     '<!doctype html><html lang="zh"><meta charset="utf-8"><style>body{font-family:sans-serif;padding:32px;color:#453b36}button{padding:12px}</style><h1>项目配置</h1><p>虚构原型 · 管理员可保存，普通成员只读。</p><button disabled>保存配置</button></html>',
   );
   atomic(
-    path.join(project.root, "docs/证据/权限首次请求.txt"),
+    path.join(project.root, ".agent-workbench/verification/证据/权限首次请求.txt"),
     "虚构演示证据\nPOST /api/project/config\n身份 普通成员\n期望 403，实际 200\n",
   );
   atomic(
-    path.join(project.root, "docs/证据/管理员保存.txt"),
+    path.join(project.root, ".agent-workbench/verification/证据/管理员保存.txt"),
     "虚构演示证据\nPOST /api/project/config\n身份 管理员\n期望 200，实际 200\n",
   );
   atomic(
-    path.join(project.root, "docs/证据/配置读取.txt"),
+    path.join(project.root, ".agent-workbench/verification/证据/配置读取.txt"),
     "虚构演示证据\n读取旧版配置\n期望读取成功，实际读取成功\n",
   );
   const reportRoot='cmd/.playwright-mcp/2026-11-26-member';
@@ -63,7 +63,7 @@ export function seedAcceptance(store) {
       design:{draftedAt:'2026-11-25',confirmedAt:'2026-11-25',problem:'普通成员不应修改项目配置。证据及影响范围见逐轮报告。',rules:'管理员可维护配置；普通成员只读；访客登录。角色变更须即时生效。',scope:'配置页面、配置读写接口、会话权限检查。',nonGoals:'不增加租户功能。',pending:'无'},
       development:{entry:[{at:'2026-11-25',branch:'feat/member-permissions',commit:'7b1e920',summary:'权限检查首轮',tests:'发现旧会话仍可访问，待修复。'},{at:'2026-11-26',branch:'feat/member-permissions',commit:'8d2c6a1',summary:'补充权限检查',remaining:'演示仍有访客和旧会话标准待验证。'}]},
       closure:{documents:'需求、系统设计待同步核实',cleanup:'示例无外部服务',release:'未上线',planningFile:'遗留工作见需求原文'},
-      prototypeFile: "docs/需求/原型/成员权限.html",
+      prototypeFile: ".agent-workbench/requirements/原型/成员权限.html",
       criteria: { criterion: criteria },
       review: { status: "pending" },
       delivery: "剩余 2 项待验证，尚未合并。",
@@ -102,10 +102,10 @@ export function seedAcceptance(store) {
                       {
                         title: "虚构请求记录",
                         file: index
-                          ? "docs/证据/管理员保存.txt"
+                          ? ".agent-workbench/verification/证据/管理员保存.txt"
                           : status === "failed"
-                            ? "docs/证据/权限首次请求.txt"
-                            : "docs/证据/权限请求.txt",
+                            ? ".agent-workbench/verification/证据/权限首次请求.txt"
+                            : ".agent-workbench/verification/证据/权限请求.txt",
                       },
                     ],
                   },
@@ -121,7 +121,7 @@ export function seedAcceptance(store) {
   service.write(
     project.id,
     build({
-      file: "docs/需求/进行中/插件版本兼容.md",
+      file: ".agent-workbench/requirements/进行中/插件版本兼容.md",
       operationId: "demo-compat",
       id: "plugin-compat",
       title: "插件版本兼容",
@@ -138,7 +138,7 @@ export function seedAcceptance(store) {
   service.write(
     project.id,
     build({
-      file: "docs/需求/已完成/2026-11-24-配置迁移.md",
+      file: ".agent-workbench/requirements/已完成/2026-11-24-配置迁移.md",
       operationId: "demo-migration",
       verification:{kind:'maintenance',report:{status:'na',reason:'虚构配置读取示例，证据为独立文本请求记录'}},
       design:{confirmedAt:'2026-11-24'},
@@ -166,7 +166,7 @@ export function seedAcceptance(store) {
                   status: "passed",
                   evidenceList: {
                     evidence: [
-                      { title: "虚构读取记录", file: "docs/证据/配置读取.txt" },
+                      { title: "虚构读取记录", file: ".agent-workbench/verification/证据/配置读取.txt" },
                     ],
                   },
                 },

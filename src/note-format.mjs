@@ -1,6 +1,7 @@
 import { marked } from 'marked';
+import { decisionRoot } from './layout.mjs';
 
-export const noteShape = file => file.match(/^\.agents\/notes\/(proposed|implemented|rejected|archived)\/([^/]+)\/(\d{4}-\d{2}-\d{2})-([^/]+)\.md$/);
+export const noteShape = file => decisionRoot(file) ? file.slice(decisionRoot(file).length+1).match(/^(proposed|implemented|rejected|archived)\/([^/]+)\/(\d{4}-\d{2}-\d{2})-([^/]+)\.md$/) : null;
 export const validNoteDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value + 'T00:00:00Z').toISOString().slice(0,10) === value;
 const aliases = {
   problem:['problem','问题'], proposal:['proposal','提议','方案','提案'], decision:['decision','决定','决策'],

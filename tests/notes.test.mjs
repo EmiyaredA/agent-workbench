@@ -7,10 +7,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { verifyNotes, planArchive, applyArchive } from '../src/notes.mjs';
 import { fixture } from './helpers.mjs';
 
-const old='.agents/notes/implemented/architecture/2026-11-20-files.md';
-const next='.agents/notes/implemented/architecture/2026-11-25-receipts.md';
+const old='.agent-workbench/notes/implemented/architecture/2026-11-20-files.md';
+const next='.agent-workbench/notes/implemented/architecture/2026-11-25-receipts.md';
 const archived=old.replace('/implemented/','/archived/');
-const manifest='.agents/notes/archived/manifest.json';
+const manifest='.agent-workbench/notes/archived/manifest.json';
 const body=(status='implemented')=>`# Agent Note: 文件为事实来源\n\nStatus: ${status}\n\n## Problem\n\n跨进程需要一致来源。\n\n## ${status === 'implemented' ? 'Decision' : 'Proposal'}\n\n文件保存正式内容。\n\n## Alternatives considered\n\n集中数据库易于查询，但当前文件交接更直接。\n\n${status === 'implemented' ? '## Consequences\n\n可直接交接，但需处理写入冲突。' : '## Acceptance criteria\n\n核对文件版本。\n\n## Risks\n\n并发冲突。'}\n`;
 const setup=t=>{ const f=fixture(t); f.write(old,body()); f.write(next,body()); return f; };
 const archive=f=>planArchive(f.store,f.project.id,{file:old,successor:next,date:'2026-11-25'});
@@ -24,7 +24,7 @@ function interrupt(f,plan) {
 }
 
 test('note verification handles lifecycle transitions, aliases and opaque example headings',t=>{
-  const f=setup(t); const proposed='.agents/notes/proposed/feature/2026-11-25-api.md';
+  const f=setup(t); const proposed='.agent-workbench/notes/proposed/feature/2026-11-25-api.md';
   f.write(proposed,body('proposed')+'\n```md\n## Plan\nStatus: implemented\n```\n\n> ## Plan\n\n<!--\n## Plan\n-->\n');
   assert.equal(verifyNotes(f.store,f.project.id).ok,true);
   const implemented=proposed.replace('/proposed/','/implemented/');
@@ -32,7 +32,7 @@ test('note verification handles lifecycle transitions, aliases and opaque exampl
   fs.unlinkSync(path.join(f.projectRoot,proposed));
   assert.equal(verifyNotes(f.store,f.project.id).ok,false,'status alone cannot complete a proposal');
   f.write(implemented,body().replace('## Problem','## 问题').replace('## Decision','## 决策').replace('## Alternatives considered','## 备选方案'));
-  const rejected='.agents/notes/rejected/feature/2026-11-25-rejected.md';
+  const rejected='.agent-workbench/notes/rejected/feature/2026-11-25-rejected.md';
   f.write(rejected,body('proposed').replace('Status: proposed','Status: rejected — 已有实现覆盖需求'));
   assert.equal(verifyNotes(f.store,f.project.id).ok,true);
   f.write(rejected,read(f,rejected).replace(' — 已有实现覆盖需求',''));
@@ -41,9 +41,9 @@ test('note verification handles lifecycle transitions, aliases and opaque exampl
 
 test('note verifier rejects bad paths, dates, missing alternatives and live dead links',t=>{
   const f=setup(t);
-  f.write('.agents/notes/implemented/refactor/2026-11-25-extra.md',body());
-  f.write('.agents/notes/implemented/testing/2026-02-30-impossible.md',body());
-  f.write('.agents/notes/INDEX.md','# Index');
+  f.write('.agent-workbench/notes/implemented/refactor/2026-11-25-extra.md',body());
+  f.write('.agent-workbench/notes/implemented/testing/2026-02-30-impossible.md',body());
+  f.write('.agent-workbench/notes/INDEX.md','# Index');
   f.write(next,body().replace('## Alternatives considered','## Something else')+'\n[missing](./absent.md)\n');
   const result=verifyNotes(f.store,f.project.id);
   assert.equal(result.ok,false); assert.ok(result.errors.length>=5);
@@ -53,18 +53,18 @@ test('note verifier rejects bad paths, dates, missing alternatives and live dead
 
 test('archive preview is read-only; apply preserves frozen bytes, seals and reports all registered inbound links',t=>{
   const f=setup(t); const raw='\uFEFF'+body().replaceAll('\n','\r\n'); f.write(old,raw);
-  f.write('docs/maintenance/2026-11.md',`# 日志\n\n[old](../../${old})\n`);
+  f.write('.agent-workbench/maintenance/2026-11.md',`# 日志\n\n[old](../../${old})\n`);
   const plan=archive(f);
-  assert.ok(plan.inbound.includes('docs/maintenance/2026-11.md'));
+  assert.ok(plan.inbound.includes('.agent-workbench/maintenance/2026-11.md'));
   assert.equal(fs.existsSync(path.join(f.projectRoot,archived)),false);
   assert.equal(read(f,old),raw); assert.equal(fs.existsSync(path.join(f.data,'note-archives')),false);
   const applied=applyArchive(f.store,f.project.id,plan); assert.equal(applied.replayed,false);
   assert.equal(read(f,archived),raw.replace('Status: implemented\r\n','Status: implemented\r\nArchived: 2026-11-25\r\n'));
   assert.equal(fs.existsSync(path.join(f.projectRoot,old)),false);
-  assert.equal(JSON.parse(read(f,manifest)).files[archived.slice('.agents/notes/'.length)],digest(read(f,archived)));
+  assert.equal(JSON.parse(read(f,manifest)).files[archived.slice('.agent-workbench/notes/'.length)],digest(read(f,archived)));
   assert.match(read(f,next),/历史快照/);
   assert.equal(verifyNotes(f.store,f.project.id).ok,false,'log link repair is a separate required step');
-  f.write('docs/maintenance/2026-11.md',`# 日志\n\n[history](../../${archived})\n`);
+  f.write('.agent-workbench/maintenance/2026-11.md',`# 日志\n\n[history](../../${archived})\n`);
   assert.equal(verifyNotes(f.store,f.project.id).ok,true);
   const updated=read(f,next)+'\n后续事实。\n'; f.write(next,updated);
   assert.equal(applyArchive(f.store,f.project.id,plan).replayed,true);
@@ -100,7 +100,7 @@ test('archive is restricted to decision notes, refuses symlinks and pending prop
   assert.throws(()=>planArchive(f.store,f.project.id,{file:old,successor:old}),/另一篇/);
   assert.throws(()=>planArchive(f.store,f.project.id,{file:'AGENTS.md'}),/笔记/);
   const g=setup(t); const outside=path.join(g.root,'outside'); fs.mkdirSync(outside);
-  fs.symlinkSync(outside,path.join(g.projectRoot,'.agents/notes/archived'));
+  fs.symlinkSync(outside,path.join(g.projectRoot,'.agent-workbench/notes/archived'));
   assert.throws(()=>archive(g),/符号链接/);
   assert.deepEqual(fs.readdirSync(outside),[]);
 });
@@ -124,7 +124,7 @@ test('Git baseline catches changed seals even when disk and current manifest agr
   git(['init']); git(['add','.']); git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','Fixture archive baseline']);
   assert.equal(verifyNotes(f.store,f.project.id).ok,true);
   f.write(archived,read(f,archived)+'\n伪造历史\n');
-  const seals=JSON.parse(read(f,manifest)); seals.files[archived.slice('.agents/notes/'.length)]=digest(read(f,archived));
+  const seals=JSON.parse(read(f,manifest)); seals.files[archived.slice('.agent-workbench/notes/'.length)]=digest(read(f,archived));
   f.write(manifest,JSON.stringify(seals));
   assert.equal(verifyNotes(f.store,f.project.id).ok,false);
   assert.ok(verifyNotes(f.store,f.project.id).errors.some(error=>error.includes('修改或移除了封印')));
