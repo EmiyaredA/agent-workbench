@@ -7,7 +7,7 @@
     <a href="#快速开始">快速开始</a> ·
     <a href="#功能一览">功能一览</a> ·
     <a href="docs/images/README.md">界面图集</a> ·
-    <a href="docs/usage.md">使用指南</a> ·
+    <a href="skills/agent-workbench/SKILL.md">Skill 接入</a> ·
     <a href="#参考与致谢">参考与致谢</a>
   </p>
 </div>
@@ -177,7 +177,7 @@ node skills/agent-workbench/scripts/workbench.mjs journal --project PROJECT_ID -
     └── architecture/            # 架构版本与源码快照
 ```
 
-工作台管理资料统一放在 `.agent-workbench/`，根 `AGENTS.md` 保留 Agent 发现入口；目录按需产生，登记和查询不自动创建。旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 原位兼容读取，已有项目不会自动搬迁。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。详见 [目录约定](docs/directory-convention.md)。
+工作台管理资料统一放在 `.agent-workbench/`，根 `AGENTS.md` 保留 Agent 发现入口；目录按需产生，登记和查询不自动创建。旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 原位兼容读取，已有项目不会自动搬迁。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。目录与关联方式见 [Skill](skills/agent-workbench/SKILL.md#目录与关联)。
 
 ## 开发与验证
 
@@ -196,7 +196,7 @@ npm run test:ui
 
 | 文档 | 内容 |
 | --- | --- |
-| [使用与维护指南](docs/usage.md) | 启动参数、写入语义、CLI、校验、归档和分发 |
+| [Agent Workbench Skill](skills/agent-workbench/SKILL.md) | 目录、约束模板、读取与留档流程 |
 | [界面图集](docs/images/README.md) | 8 张实际截图、功能入口与重新截图方法 |
 | [HTTP 接口](docs/api.md) | 请求字段、版本核对与重试约定 |
 | [整体设计](docs/design.md) / [源码审查](docs/research/source-review.md) | 当前边界、设计来由与上游复用依据 |

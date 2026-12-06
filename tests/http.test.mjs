@@ -26,6 +26,7 @@ test('serves UI and all local runtime assets without external resources',async t
   const skill = await fetch(f.base+'/api/skill').then(r => r.json());
   assert.equal(skill.content,fs.readFileSync(new URL('../skills/agent-workbench/SKILL.md',import.meta.url),'utf8'));
   assert.equal(skill.file,'skills/agent-workbench/SKILL.md');
+  assert.match(skill.content,/目录与关联/);assert.match(skill.content,/约束模板/);
   const reference=await fetch(f.base+'/api/skill?file=skills%2Fagent-workbench%2Freferences%2Fdecision-notes.md').then(r=>r.json());
   assert.equal(reference.content,fs.readFileSync(new URL('../skills/agent-workbench/references/decision-notes.md',import.meta.url),'utf8'));
   for(const file of ['references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml']){
@@ -34,22 +35,13 @@ test('serves UI and all local runtime assets without external resources',async t
     assert.equal(resource.content,fs.readFileSync(relative,'utf8'));assert.equal(resource.file,relative);
   }
   for (const file of ['../../AGENTS.md','/etc/passwd','README.md','skills/agent-workbench/scripts/workbench.mjs','skills/agent-workbench/references/note-sources.md','docs/research/note-sources.md']) assert.equal((await fetch(f.base+'/api/skill?file='+encodeURIComponent(file))).status,404);
-  assert.equal((await fetch(f.base+'/unknown')).status,404);
+  for(const route of ['/unknown','/api/help'])assert.equal((await fetch(f.base+route)).status,404);
 });
 test('mutations require same-origin UI nonce and invalid JSON is rejected',async t => {
   const f = await service(t); const route = `/api/projects/${f.project.id}/journal`;
   assert.equal((await f.request(route,{},'POST',{Origin:'https://elsewhere.example'})).status,403);
   assert.equal((await f.request(route,{},'POST',{'X-Workbench-Nonce':'wrong'})).status,403);
   assert.equal((await f.request(route,[])).status,400);
-});
-test('built-in help reads bundled documentation without depending on a project or widening project access',async t=>{
-  const f=await service(t);
-  for(const file of ['docs/usage.md','docs/directory-convention.md','docs/api.md']){
-    const response=await fetch(f.base+'/api/help?file='+encodeURIComponent(file));assert.equal(response.status,200);
-    const doc=await response.json();assert.equal(doc.file,file);assert.equal(doc.content,fs.readFileSync(file,'utf8'));
-  }
-  assert.match((await fetch(f.base+'/api/help').then(r=>r.json())).content,/目录编排/);
-  for(const file of ['AGENTS.md','/etc/passwd','docs/../AGENTS.md','docs//usage.md','docs/./usage.md','docs\\usage.md','docs/not-found.md','src/server.mjs','.runtime/workbench/projects.json'])assert.equal((await fetch(f.base+'/api/help?file='+encodeURIComponent(file))).status,404,file);
 });
 test('project registration and settings reject custom source directories',async t => {
   const f = await service(t);

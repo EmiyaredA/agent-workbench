@@ -1,6 +1,6 @@
 # 界面图集
 
-[← 项目首页](../../README.md) · [使用指南](../usage.md) · [历史设计稿](../ui/interaction-previews/README.md)
+[← 项目首页](../../README.md) · [Skill 接入](../../skills/agent-workbench/SKILL.md) · [历史设计稿](../ui/interaction-previews/README.md)
 
 **2026-11-25 · v0.1 · 8 张实际运行截图。** 使用当前应用、隔离演示项目与全新浏览器配置拍摄。截图中的项目、约束和历史为虚构样本。
 

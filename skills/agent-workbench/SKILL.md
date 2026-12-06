@@ -5,50 +5,69 @@ description: 使用本机工作台读取项目约束、更新约束并留档、�
 
 # Agent Workbench
 
-通过 CLI 维护已登记项目，结果在看板中查看；文档内容的写作要求遵循全局／项目 AGENTS.md。
+通过 CLI 维护已登记项目，在看板阅读和审核；遵循全局／项目 AGENTS.md。
 
-Skill 资源链接相对所在文档，项目文档之间也用相对链接；CLI 的 `--file` 相对项目根目录，不写死本机绝对路径。
+## 接入
 
-## 调用
-
-需要 Node.js 24+。以下命令从任意目录运行；`--data` 与看板保持一致，默认使用工作台 `.runtime/workbench`。复制安装 Skill 后，设置 `AGENT_WORKBENCH_ROOT` 指向工作台仓库。
+需要 Node.js 24+。项目先在看板登记，CLI 的 `--data` 与看板一致，默认 `.runtime/workbench/`。复制安装 Skill 时设置 `AGENT_WORKBENCH_ROOT` 指向工作台仓库。
 
 ```sh
 node <skill目录>/scripts/workbench.mjs projects
-node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> [其他参数]
+node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> [参数]
 ```
 
-项目由用户在看板登记；全局约束读改使用 `--project global`，maintenance／record 仅用于项目。
+全局约束用 `--project global`；维护、验收与架构仅用于项目。
 
-## 读取
+## 目录与关联
 
-| 命令 | 用法 |
+读取顺序：`全局偏好 → AGENTS.md → rules/index.md → 任务相关规则`。根 `AGENTS.md` 做入口，以下路径均位于 `.agent-workbench/`，不规定项目其他目录。
+
+| 路径 | 内容与看板入口 |
 | --- | --- |
-| `context` | 先取入口、索引和模块列表，再按当前任务展开 |
-| `read --file <相对路径>` | 读取选定文档及 hash |
-| `journal --query <关键词>` | 查询实际修改记录 |
-| `maintenance --query <关键词>` | 查询工程决定及关联迭代 |
+| `rules/` | 有效约束 → 约束 |
+| `maintenance/YYYY-MM.md` | 修改事实 → 维护记录中的原始维护日志 |
+| `notes/` | 工程取舍 → 维护时间线、避坑智库 |
+| `requirements/{进行中,已完成}/` | 需求与逐轮实测 → 需求与交付 |
+| `system/` | 当前实现说明 → 系统现状 |
+| `verification/`、`evidence/` | 验证说明与附件 → 沿需求或文档引用读取 |
+| `architecture/` | 图示版本与源码快照 → 架构 |
 
-## 更新约束
+规则用相对链接引用共用要求，并说明何时一起读取。修改记录关联规则，决定说明来由，需求关联决定与证据；历史资料不自动成为约束。变更快照、提案与回执在工作台数据目录，从“变更记录”追溯。
 
-- 根 AGENTS.md 作入口，详细约束优先放 `.agent-workbench/rules/`，索引维护相对链接；新增、合并或删减时同步修复引用，已有外部文档按当前授权整理。
-- 文件的新增、移动、重命名、移除及模板复用，可在看板“约束 → 整体编辑”完成：选择目录和文件，核对整套差异后保存。
-- CLI 修改先 read 获取 hash，填写[直接修改模板](assets/constraints/change.xml)或[提案模板](assets/constraints/propose.xml)；content 放完整新正文，用 CDATA 保留 Markdown。
-- 按当前授权和项目约定，用 `change --input <XML>` 直接修改并留档，另带 `baseHash、operationId`（新文件保留空 baseHash 标签）；需要审核时用 `propose --input <XML>` 提交，由用户在看板确认具体差异。
-- 不先覆盖文件再补记录。原文变化时重读；已完成请求重试保持原输入和 operationId，新的修改另用新标识。
+| 读取命令 | 用途 |
+| --- | --- |
+| `context` | 入口、规则索引、模块列表 |
+| `read --file <项目相对路径>` | 选定正文及 hash |
+| `journal --query <关键词>` | 修改记录 |
+| `maintenance --query <关键词>` | 工程决定及关联迭代 |
 
-## 维护记录与工程决策
+旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 及指定旧系统文档原位兼容；新日志写入标准目录。登记不搬迁文件，也不自动导入聊天或生成需求。
 
-- 重要修改用 `record --input <XML>` 留档，输入含 title、category、background、result，可补 verification、next 和关联文档。从[维护记录输入模板](assets/maintenance/record.xml)开始，字段和重试见[维护记录写作与更新](references/maintenance-records.md)。约束保存已自动留档，同一修改不重复 record。
-- 工程决定放 `.agent-workbench/notes/`，按[决策写作与流转](references/decision-notes.md)选择[模板](assets/notes/proposed.md)、更新状态和链接。完成后运行 `notes --action verify`；归档时再读[校验与归档](references/note-operations.md)。
-- 实际日志保存在 `.agent-workbench/maintenance/`；日志和决定不自动成为项目约束。category 从 architecture、feature、bug-fix、simplification、process、testing 中选择。
+## 约束模板
 
-命令输出 JSON；报错或非零退出时先处理具体错误，不报告成功。CLI 没有约束批准命令。
+- `AGENTS.md` 保留项目简述与索引链接；`rules/index.md` 按“何时读取 → 文件”编排；规则正文一份一个主题，写适用范围、项目有效要求及相关链接。
+- 看板“约束 → 整体编辑”可按技术配置生成默认模板，调整正文、查看整套差异后保存，也可另存个人模板。
+- CLI 先 `read`，填写[直接修改模板](assets/constraints/change.xml)或[提案模板](assets/constraints/propose.xml)。`content` 为完整新正文，用 CDATA 保留 Markdown；`baseHash` 使用读取值，新文件留空。
+- 按授权与项目要求执行 `change --input <XML>` 或 `propose --input <XML>`；提案由用户在看板审核具体差异。不得先覆盖文件再补记录。
+- 原文变化时重读；同一请求重试保留原输入和 `operationId`，新修改用新标识。新增、移动或删减规则时同步修复引用。
 
-## 架构图
+```md
+<!-- 根 AGENTS.md -->
+按任务读取[约束索引](.agent-workbench/rules/index.md)。
 
-用 `architecture` 查询、校验和导入架构版本，具体字段见[架构版本](references/architecture.md)与[XML 模板](assets/architecture/version.xml)。由 Agent 阅读源码生成；看板联动展示目录、图示、文档与独立代码片段。导入为候选，核对后在看板采用。
+<!-- rules/index.md -->
+| 何时读取 | 文档 |
+| --- | --- |
+| 修改页面与交互 | [前端约束](frontend.md) |
+```
 
-## 项目演进
+## 留档与关联
 
-用 `acceptance` 查询需求、追加开发与实测记录、留存 HTML 证据包并归档，读取[验收流程](references/acceptance.md)与 XML 示例。需求与验证共存于项目 `.agent-workbench/requirements/` 的 Markdown，关联决定后可在看板双向追溯。
+| 工作 | 命令与参考 |
+| --- | --- |
+| 重要修改 | `record --input <XML>`：[维护记录输入模板](assets/maintenance/record.xml)与[维护记录写作与更新](references/maintenance-records.md) |
+| 工程决定 | 按[决策写作与流转](references/decision-notes.md)写[笔记](assets/notes/proposed.md)，运行 `notes --action verify`；[归档](references/note-operations.md)先核对计划 |
+| 需求与实测 | `acceptance` 查询／更新／追加，按[验收流程与模板](references/acceptance.md)记录真实结果 |
+| 架构图 | `architecture` 校验／导入[版本 XML](assets/architecture/version.xml)，按[架构参考](references/architecture.md)整理源码；候选在看板核对后采用 |
+
+约束保存已自动留档，同一修改不重复 `record`。记录事实与验证，不把方案当实现；命令报错先处理，不能报告成功。CLI 返回 JSON，没有约束批准命令。

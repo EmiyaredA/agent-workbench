@@ -22,7 +22,6 @@
 | `GET /api/projects/:id/search?q=…&kind=…` | 当前项目检索；kind 为 all/document/proposal/journal，最多30条，带来源与截断提示 |
 | `GET /api/projects/:id/maintenance` | 仅项目：只读解析决策摘要、迭代和明确引用；返回 `notes`、`entries`、`warnings`，不写索引或变更状态 |
 | `GET /api/projects/:id/journal` | 读取固定 .agent-workbench/maintenance/ 下的日志；global 兼容读取既有变更留档，不提供维护页面 |
-| `GET /api/help?file=docs/usage.md` | 读取随工作台提供的使用文档；默认使用指南，可读 README 及 docs/、templates/ 下的 Markdown，不读取被登记项目或任意本机文件 |
 | `POST /api/projects/:id/journal` | 仅项目：追加事实记录，不能指定任意落盘目标 |
 | `POST /api/proposals` | 创建候选，不改目标文件 |
 | `GET /api/proposals/:id` | 候选、基线、当前原文及真实差异 |

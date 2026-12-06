@@ -59,7 +59,6 @@ function openDropdown(control, position) {
 }
 
 const S = {session:null,data:null,projectId:'',view:'rules',file:'',proposal:'',raw:false,skillRaw:false,proposalFilter:'all',changeView:'list',changeQuery:'',logMode:'journal',month:'',noteStatus:'all',searchKind:'all',lastProject:'',message:null};
-Object.assign(S,{helpFile:'docs/usage.md',helpRaw:false,helpAnchor:''});
 const maintenanceDefaults = {maintenanceView:'list',maintenanceSelection:'',maintenanceFormat:'read',month:'',noteStatus:'all',maintenanceCategory:'',maintenanceQuery:'',maintenanceSort:'newest'};
 Object.assign(S,maintenanceDefaults);
 Object.assign(S,{acceptanceListCollapsed:false,acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''});
@@ -107,13 +106,13 @@ function route(view, options = {}) {
   Object.assign(S,options,{view});
   if(options.projectId && options.projectId!==S.lastProject)Object.assign(S,{acceptanceId:'',acceptanceQuery:'',acceptanceStatus:'',acceptancePanel:'',acceptanceEvidence:''},options);
   if (options.file) revealFile(options.file);
-  const hash = new URLSearchParams({project:S.projectId,view,file:S.file,proposal:S.proposal,...Object.fromEntries(['helpFile','helpAnchor','acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'].map(key=>[key,S[key]??''])),...(view==='proposals' ? {changeView:S.changeView,changeQuery:S.changeQuery,proposalFilter:S.proposalFilter} : {}),...(view === 'journal' ? Object.fromEntries(Object.keys(maintenanceDefaults).map(key=>[key,S[key]])) : {})}).toString();
+  const hash = new URLSearchParams({project:S.projectId,view,file:S.file,proposal:S.proposal,...Object.fromEntries(['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'].map(key=>[key,S[key]??''])),...(view==='proposals' ? {changeView:S.changeView,changeQuery:S.changeQuery,proposalFilter:S.proposalFilter} : {}),...(view === 'journal' ? Object.fromEntries(Object.keys(maintenanceDefaults).map(key=>[key,S[key]])) : {})}).toString();
   if (location.hash.slice(1) === hash) load(); else location.hash = hash;
 }
 function readRoute() {
   const previous = S.projectId+'|'+S.file;
   const values = new URLSearchParams(location.hash.slice(1));
-  for(const key of ['helpFile','helpAnchor','acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'])S[key]=values.get(key)??'';
+  for(const key of ['acceptanceId','acceptanceQuery','acceptanceStatus','acceptancePanel','acceptanceEvidence','acceptanceTab','acceptanceRun','acceptanceReportView','acceptanceRole','acceptanceDevice','systemFile'])S[key]=values.get(key)??'';
   for (const [field,key] of [['projectId','project'],['view','view'],['file','file'],['proposal','proposal']]) if (values.has(key)) S[field] = values.get(key);
   for (const key of ['changeView','changeQuery','proposalFilter']) if (values.has(key)) S[key]=values.get(key);
   if (!['timeline','list'].includes(S.changeView)) S.changeView='list';
@@ -122,8 +121,12 @@ function readRoute() {
   for (const [key,value] of Object.entries(maintenanceDefaults)) S[key] = values.has(key) ? values.get(key) : value;
   if(S.maintenanceSelection==='history:all')S.maintenanceSelection='';
   if (!['baseline','timeline','pitfalls','list'].includes(S.maintenanceView)) S.maintenanceView='baseline';
-  if (!['rules','proposals','journal','connect','help','architecture','acceptance','system'].includes(S.view)) S.view = 'rules';
-  if (!S.helpFile) S.helpFile='docs/usage.md';
+  if (S.view==='help') S.view='connect';
+  if (values.get('view')==='help' || values.has('helpFile') || values.has('helpAnchor')) {
+    values.set('view',S.view);values.delete('helpFile');values.delete('helpAnchor');
+    history.replaceState(null,'','#'+values.toString());
+  }
+  if (!['rules','proposals','journal','connect','architecture','acceptance','system'].includes(S.view)) S.view = 'rules';
   if (S.projectId === 'global' && ['journal','architecture','acceptance','system'].includes(S.view)) {
     S.view='rules'; Object.assign(S,maintenanceDefaults);
     values.set('view','rules'); for (const key of Object.keys(maintenanceDefaults)) values.delete(key);
@@ -154,7 +157,7 @@ function shell(content) {
   const project = activeProject();
   const projectButtons = S.data.projects.map(p => `<button class="project-button ${S.projectId === p.id ? 'active' : ''}" data-action="project" data-id="${esc(p.id)}">${icon('folder')}<span>${esc(p.name)}</span>${pending(p.id).length ? `<span class="pill pending">${pending(p.id).length}</span>` : ''}</button>`).join('');
   const tabs = (S.projectId === 'global' ? [['rules','全局约束'],['proposals','变更记录']] : [['rules','约束'],['proposals','变更记录'],['acceptance','项目演进'],['architecture','架构']]).map(([id,label]) => `<button class="tab ${(S.view === id || id==='acceptance' && ['journal','system'].includes(S.view)) ? 'active' : ''}" data-action="tab" data-view="${id}" aria-current="${S.view === id ? 'page' : 'false'}">${label}${id === 'proposals' && pending().length ? `<span class="count">${pending().length}</span>` : ''}</button>`).join('');
-  $('#app').innerHTML = `<aside class="sidebar"><div class="brand"><span class="brand-mark"><img src="/assets/kurisu-avatar.png" width="44" height="44" alt="Q 版红莉栖" decoding="async"></span><span class="brand-name"><strong><span>agent-</span>workbench</strong><small>你的 Agent 工作台</small></span></div><div class="project-label">项目 <span>${S.data.projects.length}</span></div><div class="projects">${projectButtons || '<p class="muted small">尚未登记项目</p>'}</div>${button(icon('plus')+' 登记项目','register','','register')}<div class="sidebar-bottom"><button class="project-button ${S.projectId === 'global' ? 'active':''}" data-action="global">${icon('gear-six')}<span>全局偏好</span></button><button class="project-button ${S.view === 'connect' ? 'active':''}" data-action="connect">${icon('plugs')}<span>Skill 接入</span></button><button class="project-button" data-action="local">${icon('folder-open')}<span>本地文件</span></button><button class="project-button ${S.view === 'help' ? 'active':''}" data-action="help" ${S.view === 'help' ? 'aria-current="page"':''}>${icon('book-open')}<span>使用文档</span></button></div><div class="local-note">LOCAL · FILES FIRST · v0.1</div>${dropdown('project-switcher','切换项目',[...S.data.projects.map(p => ({value:p.id,label:p.name})),{value:'__global',label:'全局偏好'},{value:'__connect',label:'Skill 接入'},{value:'__help',label:'使用文档'},{value:'__register',label:'登记项目…'}],S.view === 'help' ? '__help' : S.view === 'connect' ? '__connect' : S.projectId === 'global' ? '__global' : S.projectId,'mobile-project')}</aside><main class="app-main"><header class="header ${S.view==='help' ? 'help-header':''}"><div class="header-top"><h1 title="${esc(project?.root ?? '')}">${esc(S.view==='help' ? '使用文档' : project?.name ?? '我的项目')}</h1><span class="root-path" title="${esc(project?.root)}">${esc(project?.root ?? '登记项目后开始使用')}</span><nav class="tabs" aria-label="项目页面">${S.view==='help' ? '' : tabs}</nav><div class="header-context" role="group" aria-label="当前页面操作"></div><button class="btn header-search" data-action="search" aria-label="搜索文档与提案" ${!project ? 'disabled':''}>${icon('magnifying-glass')}<span class="search-text">搜索文档与提案</span><span class="key">/</span></button>${button(icon('gear-six'),'settings','aria-label="文档来源设置" title="文档来源设置"','icon')}</div></header>${S.session.demo ? '<div class="demo-bar">演示工作区 · 数据隔离</div>':''}${S.data.warnings?.length ? `<div class="page">${S.data.warnings.map(w => `<p class="notice warning">${esc(w)}</p>`).join('')}</div>` : ''}${S.message ? `<div class="page"><div class="notice ${esc(S.message.type ?? 'success')}">${esc(S.message.text)}</div></div>`:''}${content}</main>`;
+  $('#app').innerHTML = `<aside class="sidebar"><div class="brand"><span class="brand-mark"><img src="/assets/kurisu-avatar.png" width="44" height="44" alt="Q 版红莉栖" decoding="async"></span><span class="brand-name"><strong><span>agent-</span>workbench</strong><small>你的 Agent 工作台</small></span></div><div class="project-label">项目 <span>${S.data.projects.length}</span></div><div class="projects">${projectButtons || '<p class="muted small">尚未登记项目</p>'}</div>${button(icon('plus')+' 登记项目','register','','register')}<div class="sidebar-bottom"><button class="project-button ${S.projectId === 'global' ? 'active':''}" data-action="global">${icon('gear-six')}<span>全局偏好</span></button><button class="project-button ${S.view === 'connect' ? 'active':''}" data-action="connect">${icon('plugs')}<span>Skill 接入</span></button><button class="project-button" data-action="local">${icon('folder-open')}<span>本地文件</span></button></div><div class="local-note">LOCAL · FILES FIRST · v0.1</div>${dropdown('project-switcher','切换项目',[...S.data.projects.map(p => ({value:p.id,label:p.name})),{value:'__global',label:'全局偏好'},{value:'__connect',label:'Skill 接入'},{value:'__register',label:'登记项目…'}],S.view === 'connect' ? '__connect' : S.projectId === 'global' ? '__global' : S.projectId,'mobile-project')}</aside><main class="app-main"><header class="header"><div class="header-top"><h1 title="${esc(project?.root ?? '')}">${esc(project?.name ?? '我的项目')}</h1><span class="root-path" title="${esc(project?.root)}">${esc(project?.root ?? '登记项目后开始使用')}</span><nav class="tabs" aria-label="项目页面">${tabs}</nav><div class="header-context" role="group" aria-label="当前页面操作"></div><button class="btn header-search" data-action="search" aria-label="搜索文档与提案" ${!project ? 'disabled':''}>${icon('magnifying-glass')}<span class="search-text">搜索文档与提案</span><span class="key">/</span></button>${button(icon('gear-six'),'settings','aria-label="文档来源设置" title="文档来源设置"','icon')}</div></header>${S.session.demo ? '<div class="demo-bar">演示工作区 · 数据隔离</div>':''}${S.data.warnings?.length ? `<div class="page">${S.data.warnings.map(w => `<p class="notice warning">${esc(w)}</p>`).join('')}</div>` : ''}${S.message ? `<div class="page"><div class="notice ${esc(S.message.type ?? 'success')}">${esc(S.message.text)}</div></div>`:''}${content}</main>`;
   const toolbar = document.querySelector('.app-main > .page .proposal-toolbar');
   if (toolbar) {
     document.querySelector('.header-context').append(toolbar);
@@ -196,9 +199,8 @@ async function load() {
     if (S.projectId === 'global' && !S.data.global) S.projectId = S.data.projects[0]?.id ?? '';
     if (S.projectId && S.projectId !== 'global') S.lastProject = S.projectId;
     let content;
-    if (!S.projectId && !['connect','help'].includes(S.view)) content = welcome();
+    if (!S.projectId && S.view !== 'connect') content = welcome();
     else if (S.view === 'connect') content = await connection(sequence);
-    else if (S.view === 'help') content = await helpPage(sequence);
     else if(S.view==='acceptance'){const data=await api(`/api/projects/${S.projectId}/acceptance`);S.acceptanceData=data;content=renderAcceptance(data,S,{esc,icon,button,markdown,dropdown,empty});}
     else if(S.view==='system'){content=renderSystem(await api(`/api/projects/${S.projectId}/evolution`),S,{esc,button,markdown,icon});}
     else if (S.view === 'architecture') content = await architecture.render(S.projectId);
@@ -219,7 +221,6 @@ async function load() {
       if(drawer)drawer.focus({preventScroll:true});
       else if(acceptanceReturnFocus){[...document.querySelectorAll('[data-action=acceptance-panel]')].find(node=>node.dataset.panel===acceptanceReturnFocus.panel&&node.dataset.file===acceptanceReturnFocus.file)?.focus({preventScroll:true});acceptanceReturnFocus=undefined;}
     }
-    if (S.view === 'help' && S.helpAnchor) scrollHelpAnchor(S.helpAnchor);
     if (S.view === 'architecture') architecture.mount();
   } catch(error) {
     if (sequence !== renderSequence) return;
@@ -308,19 +309,6 @@ async function connection(sequence) {
   if (sequence !== renderSequence) return '';
   const body = skill.content.replace(/^---\r?\n[^]*?\r?\n---(?:\r?\n|$)/,'');
   return `<div class="page skill-page"><div class="doc-toolbar"><span class="file-name" title="${esc(skill.path)}">${icon('file-text')} SKILL.md</span>${displayMode('skill-mode',S.skillRaw)}${button(icon('copy')+' 复制原文','copy',attr('text',skill.content),'small')}${button(icon('copy')+' 复制路径','copy',attr('text',skill.path),'text small')}</div><article class="skill-content">${S.skillRaw ? `<pre>${esc(skill.content)}</pre>` : markdown(body,skill.file,'__skill')}</article></div>`;
-}
-
-const helpTopics=[['docs/usage.md','使用指南'],['docs/directory-convention.md','目录结构'],['docs/api.md','HTTP 接口']];
-async function helpPage(sequence) {
-  const doc=await api('/api/help?file='+encodeURIComponent(S.helpFile));
-  if(sequence!==renderSequence)return '';
-  const nav=helpTopics.map(([file,label])=>button(label,'help',`${attr('file',file)} aria-pressed="${S.helpFile===file}"`,S.helpFile===file?'active':'')).join('');
-  return `<div class="page help-page"><nav class="help-topics" aria-label="使用文档">${nav}</nav><div class="doc-toolbar"><span class="file-name">${icon('book-open')} ${esc(doc.file)}</span>${displayMode('help-mode',S.helpRaw)}${button(icon('copy')+' 复制原文','copy',attr('text',doc.content),'small')}</div><article class="help-content">${S.helpRaw ? `<pre>${esc(doc.content)}</pre>` : markdown(doc.content,doc.file,'__help')}</article></div>`;
-}
-function scrollHelpAnchor(anchor) {
-  const slug=text=>text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').trim().replace(/\s+/g,'-');
-  const heading=[...document.querySelectorAll('.help-content :is(h1,h2,h3,h4)')].find(node=>slug(node.textContent)===slug(anchor));
-  heading?.scrollIntoView({block:'start'});
 }
 
 async function skillDetail(file) {
@@ -507,7 +495,6 @@ async function action(target) {
     focusSelectAfterRender = id;
     if (value === '__global') return action({dataset:{action:'global'}});
     if (value === '__connect') return route('connect');
-    if (value === '__help') return route('help');
     return route('rules',{projectId:value,file:''});
   }
   if (name === 'close') return closeDialog();
@@ -538,8 +525,6 @@ async function action(target) {
   if (name === 'project') { S.message = null; return route('rules',{projectId:target.dataset.id,file:'',proposal:''}); }
   if (name === 'tab') { S.message = null; return route(target.dataset.view,{proposal:''}); }
   if (name === 'connect') return route('connect');
-  if (name === 'help') return route('help',{helpFile:target.dataset.file ?? 'docs/usage.md',helpAnchor:''});
-  if (name === 'help-mode') { S.helpRaw=target.dataset.mode==='raw'; return load(); }
   if (name === 'skill-mode' || name === 'read-mode') {
     const mode = target.dataset.mode === 'raw' ? 'raw' : 'read';
     S[name === 'skill-mode' ? 'skillRaw' : 'raw'] = mode === 'raw';
@@ -605,18 +590,12 @@ document.addEventListener('click',async event => {
   const link = event.target.closest('.markdown a');
   if (!link) return;
   const href = link.getAttribute('href') ?? ''; if (/^https?:\/\//.test(href)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; return; }
-  if (href.startsWith('#') && link.closest('.help-content')) { event.preventDefault(); try {scrollHelpAnchor(decodeURIComponent(href.slice(1)));}catch{toast('段落链接格式无效',true);} return; }
   if (href.startsWith('#') && link.closest('.maintenance-detail')) { event.preventDefault(); try {scrollMaintenanceAnchor(decodeURIComponent(href.slice(1)));}catch{toast('段落链接格式无效',true);} return; }
   if (/^[a-z]+:/i.test(href) || href.startsWith('#')) return;
   event.preventDefault();
   const container = link.closest('.markdown');
   const file = decodeURIComponent(new URL(href,`http://workbench/${container.dataset.file}`).pathname.slice(1));
   try {
-    if (container.dataset.project === '__help') {
-      if(file.startsWith('skills/agent-workbench/')) return await skillDetail(file);
-      await api('/api/help?file='+encodeURIComponent(file));
-      return route('help',{helpFile:file,helpAnchor:decodeURIComponent(new URL(href,'http://workbench/'+container.dataset.file).hash.slice(1))});
-    }
     if (container.dataset.project === '__skill') return await skillDetail(file);
     const anchor=new URL(href,'http://workbench/'+container.dataset.file).hash.slice(1);
     if(link.closest('.maintenance-detail') && file===container.dataset.file && anchor) return scrollMaintenanceAnchor(decodeURIComponent(anchor));

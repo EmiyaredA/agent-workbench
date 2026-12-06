@@ -49,10 +49,8 @@ try {
     assert.ok((await response.arrayBuffer()).byteLength,route);
   }
   const templates=await fetch(base+'/api/templates').then(r=>r.json());assert.equal(templates.find(item=>item.id==='default').files.length,8);
-  for(const file of ['docs/usage.md','docs/directory-convention.md','docs/api.md']) {
-    const guide=await fetch(base+'/api/help?file='+encodeURIComponent(file));assert.equal(guide.status,200);
-    assert.equal((await guide.json()).content,fs.readFileSync(path.join(root,file),'utf8'));
-  }
+  assert.match((await fetch(base+'/api/skill').then(r=>r.json())).content,/目录与关联/);
+  assert.equal((await fetch(base+'/api/help')).status,404);
   const composed=await request('/api/templates/default/compose',{selection:{...templates[0].selection,backendLanguage:'python',backendFramework:'fastapi',database:'sqlite',cache:'none',storage:'local'}});
   assert.ok(composed.files.some(file=>file.content.includes('Python × SQLite')));
   assert.ok(composed.files.some(file=>file.content.includes('## 本地文件')));
