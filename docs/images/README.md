@@ -42,7 +42,7 @@
 
 ![Skill 接入页面](skill.jpg)
 
-左下角 **Skill 接入**：阅读与复制 Skill，打开决策写作参考及模板。命令说明见 [使用指南](../usage.md#code-agent-skill)。
+左下角 **Skill 接入**：阅读与复制 Skill，打开决策写作参考及模板。命令说明见 [Agent Workbench Skill](../../skills/agent-workbench/SKILL.md)。
 
 ### 手机布局
 

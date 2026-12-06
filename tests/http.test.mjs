@@ -48,7 +48,7 @@ test('built-in help reads bundled documentation without depending on a project o
     const response=await fetch(f.base+'/api/help?file='+encodeURIComponent(file));assert.equal(response.status,200);
     const doc=await response.json();assert.equal(doc.file,file);assert.equal(doc.content,fs.readFileSync(file,'utf8'));
   }
-  assert.match((await fetch(f.base+'/api/help').then(r=>r.json())).content,/从哪里开始使用/);
+  assert.match((await fetch(f.base+'/api/help').then(r=>r.json())).content,/目录编排/);
   for(const file of ['AGENTS.md','/etc/passwd','docs/../AGENTS.md','docs//usage.md','docs/./usage.md','docs\\usage.md','docs/not-found.md','src/server.mjs','.runtime/workbench/projects.json'])assert.equal((await fetch(f.base+'/api/help?file='+encodeURIComponent(file))).status,404,file);
 });
 test('project registration and settings reject custom source directories',async t => {
