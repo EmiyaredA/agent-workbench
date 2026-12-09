@@ -26,10 +26,13 @@ test('serves UI and all local runtime assets without external resources',async t
   const skill = await fetch(f.base+'/api/skill').then(r => r.json());
   assert.equal(skill.content,fs.readFileSync(new URL('../skills/agent-workbench/SKILL.md',import.meta.url),'utf8'));
   assert.equal(skill.file,'skills/agent-workbench/SKILL.md');
+  const integrations=await fetch(f.base+'/api/skill/integrations').then(r=>r.json());
+  assert.equal(integrations.projects.length,1);assert.equal(integrations.projects[0].status,'missing');
+  assert.equal(integrations.directory,'.agent-workbench/skills/agent-workbench');
   assert.match(skill.content,/目录与关联/);assert.match(skill.content,/约束模板/);
   const reference=await fetch(f.base+'/api/skill?file=skills%2Fagent-workbench%2Freferences%2Fdecision-notes.md').then(r=>r.json());
   assert.equal(reference.content,fs.readFileSync(new URL('../skills/agent-workbench/references/decision-notes.md',import.meta.url),'utf8'));
-  for(const file of ['references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml']){
+  for(const file of ['references/constraint-directory.md','references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml']){
     const relative='skills/agent-workbench/'+file;
     const resource=await fetch(f.base+'/api/skill?file='+encodeURIComponent(relative)).then(r=>r.json());
     assert.equal(resource.content,fs.readFileSync(relative,'utf8'));assert.equal(resource.file,relative);

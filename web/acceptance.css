@@ -60,11 +60,11 @@
 /* Compact reading: navigation shares the app header; metadata is optional. */
 .compact-evolution .header{padding:10px 16px}
 .compact-evolution .header-top{gap:12px;flex-wrap:nowrap}
-.compact-evolution .header h1{font-size:19px;max-width:205px}
-.compact-evolution .header .tabs{flex:none}.compact-evolution .header .tab{padding:7px 12px;font-size:13px}
-.compact-evolution .header-context{display:flex;margin-left:auto;padding:0;border:0;flex:none;order:0}
-.compact-evolution .header-search{margin-left:0;padding:7px}.compact-evolution .header-search .search-text,.compact-evolution .header-search .key{display:none}
-.compact-evolution .evolution-nav{padding:0;min-height:0;border:0;background:transparent}
+.compact-evolution .header h1{font-size:19px;max-width:205px;min-width:0}
+.compact-evolution .header .tabs{flex:none;min-width:0;max-width:100%}.compact-evolution .header .tab{padding:7px 12px;font-size:13px}
+.compact-evolution .header-context{display:flex;min-width:0;margin-left:auto;padding:0;border:0;flex:none;order:0}
+.compact-evolution .header-search{margin-left:0;padding:7px;min-width:36px;width:36px;flex:none}.compact-evolution .header-search .search-text,.compact-evolution .header-search .key{display:none}
+.compact-evolution .evolution-nav{padding:0;min-height:0;border:0;background:transparent;flex-wrap:wrap}
 .compact-evolution .evolution-nav>.btn{padding:7px 11px;font-size:12px;white-space:nowrap}
 .compact-evolution .demo-bar{display:none}
 .compact-evolution .header h1::after{content:''}
@@ -94,7 +94,7 @@
 .compact-evolution .report-body{position:relative;gap:5px}
 .compact-evolution .report-toolbar{gap:6px;min-height:26px}.compact-evolution .round-title{padding:4px 7px;font-size:11px}
 .compact-evolution .report-actions .btn{padding:4px 6px;min-height:25px;font-size:10px}
-.compact-evolution .report-summary{position:absolute;top:45px;right:12px;padding:3px 6px;font-size:10px;background:transparent;pointer-events:none}
+.compact-evolution .report-summary{position:static;padding:3px 6px;font-size:10px;line-height:1.6;overflow-wrap:anywhere;background:transparent}
 .compact-evolution .report-views{min-height:25px;gap:10px}
 .compact-evolution .report-stage{min-height:0}.compact-evolution .report-file-bar{padding:4px 9px;font-size:10px}
 .compact-evolution .delivery-facts{gap:8px}.compact-evolution .delivery-body .design-section>p{margin:6px 0}
@@ -104,15 +104,16 @@
 .compact-evolution .decision-table th,.compact-evolution .decision-table td{padding:9px 10px;font-size:12px}
 .compact-evolution .decision-page-heading{display:none}.compact-evolution .evolution-decisions{padding:8px}
 .compact-evolution .inline-decision-workspace{height:calc(100dvh - 124px);grid-template-columns:200px minmax(0,1fr) 210px;min-height:400px}
-@media(max-width:1150px){.compact-evolution .header-top{flex-wrap:wrap}.compact-evolution .header-context{margin-left:0;flex:1;justify-content:flex-end}.compact-evolution .header h1{font-size:16px}.compact-evolution .evolution-nav>.btn{padding:6px 8px}}
+@media(max-width:1439px){.compact-evolution .header-top{flex-wrap:wrap}.compact-evolution .header-context{order:5;margin-left:0;flex:1 0 100%;border-top:1px solid var(--line);padding-top:8px}.compact-evolution .header h1{flex:1;max-width:none;font-size:16px}.compact-evolution .evolution-nav>.btn{padding:6px 8px}}
+@media(max-width:1100px){.compact-evolution .header .tabs{order:4;flex:1 0 100%;width:100%}.compact-evolution .header .tab{flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap;padding:7px 6px}}
 @media(max-width:1000px){.compact-evolution .acceptance-workspace,.compact-evolution .system-workspace{grid-template-columns:var(--requirements-width,170px) minmax(0,1fr);height:auto}.compact-evolution .inline-decision-workspace{display:block;height:auto}.compact-evolution .evolution-inspector{grid-column:1/-1}}
 @media(max-width:700px){.compact-evolution .header-context{order:5;flex-basis:100%;justify-content:flex-start}.compact-evolution .header .tabs{order:4}.compact-evolution .acceptance-workspace,.compact-evolution .system-workspace{display:block}.compact-evolution .requirement-heading{flex-wrap:wrap}.compact-evolution .requirement-states{order:2}.compact-evolution .report-summary{position:static}.compact-evolution .report-stage{min-height:500px}.compact-evolution .requirement-heading>.btn{margin-left:0}.compact-evolution .evolution-report{min-height:500px}}
 
 /* Keep decision views, filters and search on one desktop toolbar. */
 @media(min-width:1001px){
-.compact-evolution .decision-toolbar{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;margin-bottom:8px}
+.compact-evolution .decision-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
 .compact-evolution .decision-toolbar .maintenance-nav{flex:0 0 auto;margin:0;padding:0}
-.compact-evolution .decision-toolbar .maintenance-filters{flex:1;min-width:0;flex-wrap:nowrap;margin:0;padding:0;gap:6px}
+.compact-evolution .decision-toolbar .maintenance-filters{flex:1 1 600px;min-width:0;flex-wrap:wrap;margin:0;padding:0;gap:6px}
 .compact-evolution .decision-toolbar .view-switcher-label{display:none}
 .compact-evolution .decision-toolbar .view-switcher{padding:3px;gap:2px}
 .compact-evolution .decision-toolbar .view-option{padding:6px 9px;font-size:12px;min-height:30px;white-space:nowrap}
@@ -132,3 +133,18 @@
 .requirements-collapsed .acceptance-list-heading{justify-content:center}
 .requirements-collapsed .acceptance-list-heading h2{display:none}
 #acceptance-list-content[hidden]{display:none}
+
+/* Reading panes can be narrow even when the whole window is still desktop-sized. */
+.acceptance-reader{container:requirement-reader / inline-size}
+@container requirement-reader (max-width:520px){
+  .compact-evolution .requirement-heading{flex-wrap:wrap;padding-right:0}
+  .compact-evolution .requirement-heading h1{flex:1 0 100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .compact-evolution .requirement-states{flex-wrap:wrap;max-width:100%}
+  .compact-evolution .requirement-heading>.btn{margin-left:0;max-width:100%}
+  .requirement-metadata{position:relative;top:auto;right:auto;margin-top:7px;width:fit-content;max-width:100%}
+  .requirement-metadata .requirement-meta{left:0;right:auto;min-width:0;width:min(270px,calc(100cqw - 24px))}
+  .compact-evolution .requirement-tabs{flex-wrap:wrap;padding:0 6px}
+  .report-actions{flex:1 0 100%;flex-wrap:wrap;margin-left:0;min-width:0}
+  .compact-evolution .report-summary{position:static;line-height:1.6;overflow-wrap:anywhere}
+  .compact-evolution .report-views{flex-wrap:wrap}
+}

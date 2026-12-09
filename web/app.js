@@ -91,9 +91,9 @@ function fileTree(documents) {
 async function api(url, body, method = body === undefined ? 'GET' : 'POST') {
   let response;
   try { response = await fetch(url,{ method, headers:body === undefined ? {} : {'Content-Type':'application/json','X-Workbench-Nonce':S.session.nonce}, ...(body === undefined ? {} : {body:JSON.stringify(body)}) }); }
-  catch { throw Error('本地服务暂时不可达，请检查服务后重试。已填写内容仍保留。'); }
+  catch { throw Error(window.AWB_FILES ? '文件读取失败，请检查目录授权后重试。已填写内容仍保留。' : '本地服务暂时不可达，请检查服务后重试。已填写内容仍保留。'); }
   const result = await response.json();
-  if (!response.ok) { const error = Error(result.error ?? '操作失败'); error.status = response.status; throw error; }
+  if (!response.ok) { const error = Error(result.error ?? '操作失败');if(result.cancelled)error.name='AbortError'; error.status = response.status; throw error; }
   return result;
 }
 function toast(message,error = false) {
@@ -153,11 +153,29 @@ function updateMaintenanceLayout() {
   document.body.classList.toggle('maintenance-drawer-open',modal);
 }
 window.addEventListener('resize',updateMaintenanceLayout);
+function fileControls(classes='') {
+  if(!S.session?.fileMode)return '';
+  const workspace=window.AWB_FILES.workspace;
+  const directory=new URL('./.runtime/workbench/',location.href);
+  return `<div class="file-controls ${classes}" role="group" aria-label="本地文件操作"><a class="btn icon ghost" href="${esc(directory.href)}" target="_blank" rel="noopener" aria-label="打开保存目录" title="${esc(decodeURIComponent(directory.pathname))}">${icon('folder-open')}</a>${button(icon('arrows-clockwise'),'file-refresh','aria-label="刷新文件" title="刷新文件"','icon ghost')}${[...workspace.mounts.keys()].some(root=>root!=='/data')?button(icon('clock-counter-clockwise'),'file-recover','aria-label="恢复保存" title="恢复未完成的保存"','icon ghost'):''}</div>`;
+}
+function projectListPicker(){
+ if(!S.session?.fileMode||!window.AWB_FILES.workspace.data&&!window.AWB_FILES.workspace.config)return '';
+ const lists=S.data.lists??[];return `<div class="project-list-picker">${dropdown('project-list','项目列表',lists.map(list=>({value:list.id,label:list.name+' · '+list.count})),S.data.activeListId)}${button(icon('plus'),'new-project-list','aria-label="新建项目列表" title="新建项目列表"','icon ghost small')}${button(icon('pencil-simple'),'rename-project-list','aria-label="重命名项目列表" title="重命名项目列表"','icon ghost small')}</div>`;
+}
+function openProjectList(){
+  Object.assign(S,{proposalFilter:'all',changeQuery:''});
+  const values=new URLSearchParams(location.hash.slice(1));values.set('project','');values.set('view','rules');
+  for(const key of ['file','proposal','acceptanceId','acceptancePanel','systemFile'])values.set(key,'');
+  history.pushState(null,'','#'+values.toString());return load();
+}
 function shell(content) {
   const project = activeProject();
-  const projectButtons = S.data.projects.map(p => `<button class="project-button ${S.projectId === p.id ? 'active' : ''}" data-action="project" data-id="${esc(p.id)}">${icon('folder')}<span>${esc(p.name)}</span>${pending(p.id).length ? `<span class="pill pending">${pending(p.id).length}</span>` : ''}</button>`).join('');
+  const connecting=S.view==='connect';
+  const projectButtons = S.data.projects.map(p => `<button class="project-button ${!connecting && S.projectId === p.id ? 'active' : ''}" data-action="project" data-id="${esc(p.id)}">${icon('folder')}<span>${esc(p.name)}</span>${pending(p.id).length ? `<span class="pill pending">${pending(p.id).length}</span>` : ''}</button>`).join('');
   const tabs = (S.projectId === 'global' ? [['rules','全局约束'],['proposals','变更记录']] : [['rules','约束'],['proposals','变更记录'],['acceptance','项目演进'],['architecture','架构']]).map(([id,label]) => `<button class="tab ${(S.view === id || id==='acceptance' && ['journal','system'].includes(S.view)) ? 'active' : ''}" data-action="tab" data-view="${id}" aria-current="${S.view === id ? 'page' : 'false'}">${label}${id === 'proposals' && pending().length ? `<span class="count">${pending().length}</span>` : ''}</button>`).join('');
-  $('#app').innerHTML = `<aside class="sidebar"><div class="brand"><span class="brand-mark"><img src="/assets/kurisu-avatar.png" width="44" height="44" alt="Q 版红莉栖" decoding="async"></span><span class="brand-name"><strong><span>agent-</span>workbench</strong><small>你的 Agent 工作台</small></span></div><div class="project-label">项目 <span>${S.data.projects.length}</span></div><div class="projects">${projectButtons || '<p class="muted small">尚未登记项目</p>'}</div>${button(icon('plus')+' 登记项目','register','','register')}<div class="sidebar-bottom"><button class="project-button ${S.projectId === 'global' ? 'active':''}" data-action="global">${icon('gear-six')}<span>全局偏好</span></button><button class="project-button ${S.view === 'connect' ? 'active':''}" data-action="connect">${icon('plugs')}<span>Skill 接入</span></button><button class="project-button" data-action="local">${icon('folder-open')}<span>本地文件</span></button></div><div class="local-note">LOCAL · FILES FIRST · v0.1</div>${dropdown('project-switcher','切换项目',[...S.data.projects.map(p => ({value:p.id,label:p.name})),{value:'__global',label:'全局偏好'},{value:'__connect',label:'Skill 接入'},{value:'__register',label:'登记项目…'}],S.view === 'connect' ? '__connect' : S.projectId === 'global' ? '__global' : S.projectId,'mobile-project')}</aside><main class="app-main"><header class="header"><div class="header-top"><h1 title="${esc(project?.root ?? '')}">${esc(project?.name ?? '我的项目')}</h1><span class="root-path" title="${esc(project?.root)}">${esc(project?.root ?? '登记项目后开始使用')}</span><nav class="tabs" aria-label="项目页面">${tabs}</nav><div class="header-context" role="group" aria-label="当前页面操作"></div><button class="btn header-search" data-action="search" aria-label="搜索文档与提案" ${!project ? 'disabled':''}>${icon('magnifying-glass')}<span class="search-text">搜索文档与提案</span><span class="key">/</span></button>${button(icon('gear-six'),'settings','aria-label="文档来源设置" title="文档来源设置"','icon')}</div></header>${S.session.demo ? '<div class="demo-bar">演示工作区 · 数据隔离</div>':''}${S.data.warnings?.length ? `<div class="page">${S.data.warnings.map(w => `<p class="notice warning">${esc(w)}</p>`).join('')}</div>` : ''}${S.message ? `<div class="page"><div class="notice ${esc(S.message.type ?? 'success')}">${esc(S.message.text)}</div></div>`:''}${content}</main>`;
+  const header=connecting ? '<h1>Skill 接入</h1>' : `<h1 title="${esc(project?.root ?? '')}">${esc(project?.name ?? '我的项目')}</h1><span class="root-path" title="${esc(project?.root)}">${esc(project?.root ?? '登记项目后开始使用')}</span><nav class="tabs" aria-label="项目页面">${tabs}</nav><div class="header-context" role="group" aria-label="当前页面操作"></div><button class="btn header-search" data-action="search" aria-label="搜索文档与提案" ${!project ? 'disabled':''}>${icon('magnifying-glass')}<span class="search-text">搜索文档与提案</span><span class="key">/</span></button>${button(icon('gear-six'),'settings','aria-label="文档来源设置" title="文档来源设置"','icon')}`;
+  $('#app').innerHTML = `<aside class="sidebar"><div class="brand"><span class="brand-mark"><img src="/assets/kurisu-avatar.png" width="44" height="44" alt="Q 版红莉栖" decoding="async"></span><span class="brand-name"><strong><span>agent-</span>workbench</strong><small>你的 Agent 工作台</small></span></div>${projectListPicker()}<div class="project-label">项目 <span>${S.data.projects.length}</span></div><div class="projects">${projectButtons || '<p class="muted small">尚未登记项目</p>'}</div>${button(icon('plus')+' 登记项目','register','','register')}<div class="sidebar-bottom">${fileControls()}<button class="project-button ${S.view === 'connect' ? 'active':''}" data-action="connect">${icon('plugs')}<span>Skill 接入</span></button><button class="project-button" data-action="local">${icon('folder-open')}<span>本地文件</span></button></div><div class="local-note">LOCAL · FILES FIRST · v0.1</div>${dropdown('project-switcher','切换项目',[...S.data.projects.map(p => ({value:p.id,label:p.name})),{value:'__connect',label:'Skill 接入'},{value:'__register',label:'登记项目…'}],S.view === 'connect' ? '__connect' : S.projectId,'mobile-project')}</aside>${fileControls('mobile-file-controls')}<main class="app-main"><header class="header"><div class="header-top">${header}</div></header>${S.session.demo ? '<div class="demo-bar">演示工作区 · 数据隔离</div>':''}${S.data.warnings?.length ? `<div class="page">${S.data.warnings.map(w => `<p class="notice warning">${esc(typeof w==='string'?w:w.message)}</p>`).join('')}</div>` : ''}${S.message ? `<div class="page"><div class="notice ${esc(S.message.type ?? 'success')}">${esc(S.message.text)}</div></div>`:''}${content}</main>`;
   const toolbar = document.querySelector('.app-main > .page .proposal-toolbar');
   if (toolbar) {
     document.querySelector('.header-context').append(toolbar);
@@ -199,8 +217,12 @@ async function load() {
     if (S.projectId === 'global' && !S.data.global) S.projectId = S.data.projects[0]?.id ?? '';
     if (S.projectId && S.projectId !== 'global') S.lastProject = S.projectId;
     let content;
-    if (!S.projectId && S.view !== 'connect') content = welcome();
+    if (S.session.fileMode && !window.AWB_FILES.workspace.data && !window.AWB_FILES.workspace.config && S.view !== 'connect') content=`<div class="page">${empty('尚未登记项目','自动读取 .runtime/workbench/ 下的项目清单；登记后会保存在这里。',button('登记项目','register','','primary'))}</div>`;
+    else if (!S.projectId && S.view !== 'connect') content = welcome();
     else if (S.view === 'connect') content = await connection(sequence);
+    else if(S.session.fileMode && (S.data.projects.find(p=>p.id===S.projectId)?.readingReady===false)) {
+      content=`<div class="page">${empty('尚无项目阅读数据','选择此项目目录后即可读取；已配置项目会自动显示本地阅读数据。',button('读取项目目录','open-project',attr('id',S.projectId),'primary'))}</div>`;
+    }
     else if(S.view==='acceptance'){const data=await api(`/api/projects/${S.projectId}/acceptance`);S.acceptanceData=data;content=renderAcceptance(data,S,{esc,icon,button,markdown,dropdown,empty});}
     else if(S.view==='system'){content=renderSystem(await api(`/api/projects/${S.projectId}/evolution`),S,{esc,button,markdown,icon});}
     else if (S.view === 'architecture') content = await architecture.render(S.projectId);
@@ -212,6 +234,8 @@ async function load() {
     }
     if (sequence !== renderSequence) return;
     if(['acceptance','journal','system'].includes(S.view))content=evolutionNav(S,{button})+content;
+    const snapshot=S.session.fileMode&&S.data.projects.find(project=>project.id===S.projectId&&!project.directoryAuthorized&&project.snapshotAt);
+    if(snapshot&&S.view!=='connect')content=`<div class="reading-data-note">本地阅读数据 · ${esc(localDate(snapshot.snapshotAt))}</div>`+content;
     shell(content);
     renderedRoute=location.hash;
     const position=readingPositions.get(renderedRoute);
@@ -253,7 +277,7 @@ async function rules(sequence) {
   const lineage = selected?.superseded ? `<p class="notice warning">此说明已被替代，不作为当前有效约束。${selected.supersededBy ? ' '+button('查看替代文档','document',`${attr('file',selected.supersededBy)} ${attr('project',id)}`,'text small') : ''}</p>` : '';
   const content = !S.document.exists ? empty('还没有这份约束','可以创建并记录，也可以先提出建议。','','file-plus') : S.raw ? `<pre>${esc(S.document.content)}</pre>` : markdown(S.document.content,S.file,id);
   const history=S.data.proposals.filter(p=>p.projectId===id && (p.file===S.file || p.affectedFiles?.includes(S.file)));
-  const changeHistory=`<section class="related-log"><h2>约束迭代 · ${history.length}</h2>${history.slice(0,4).map(p=>`<p>${button(esc(p.title),'open-proposal',attr('id',p.id),'text small')} ${categoryBadge(p)} ${badge(p.status)} <span class="muted small">${esc(localDate(p.updatedAt))}</span></p>`).join('') || '<p class="muted small">尚无通过 Agent / CLI 留档的约束变更。</p>'}${button('查看全部变更','tab',attr('view','proposals'),'text small')}</section>`;
+  const changeHistory=S.data.configOnly ? '<section class="related-changes"><h2>变更历史</h2><p class="muted small">连接工作台缓存后读取。</p></section>' : `<section class="related-log"><h2>约束迭代 · ${history.length}</h2>${history.slice(0,4).map(p=>`<p>${button(esc(p.title),'open-proposal',attr('id',p.id),'text small')} ${categoryBadge(p)} ${badge(p.status)} <span class="muted small">${esc(localDate(p.updatedAt))}</span></p>`).join('') || '<p class="muted small">尚无通过 Agent / CLI 留档的约束变更。</p>'}${button('查看全部变更','tab',attr('view','proposals'),'text small')}</section>`;
 
   return `<div class="workspace"><aside class="file-rail"><div class="file-heading">${id === 'global' ? '全局约束' : '约束文件'}<span class="file-count">${documents.length}</span></div><nav class="file-list file-tree" aria-label="约束目录">${fileButtons || '<p class="muted small">尚无文档</p>'}</nav></aside><article class="reader"><div class="doc-toolbar">${displayMode('read-mode',S.raw)}${id !== 'global' ? button('整体编辑','edit-constraints','','text small') : ''}</div>${catalog.warnings.map(w => `<p class="notice warning">${esc(w.message)}</p>`).join('')}${lineage}${content}</article><aside class="inspector">${inspector}${decisions.length ? `<hr><h3>相关决定</h3>${decisions.map(d => button(esc(d.title),'document',`${attr('file',d.file)} ${attr('project',id)}`,'text doc-link')).join('')}`:''}${changeHistory}${id !== 'global' ? `<section class="related-log"><h2>相关维护</h2>${logs.length ? `<div class="mini-timeline">${logs.map((entry,index) => `<button data-action="log-preview" data-index="${index}" data-project="${esc(id)}">${esc(entry.title.replace(/^\d{4}-\d{2}-\d{2}\s*[·—-]?\s*/,''))}</button>`).join('')}</div>` : '<p class="muted small">尚无维护记录。</p>'}${button('查看维护路径 '+icon('arrow-up-right'),'tab',attr('view','journal'),'text small')}</section>` : ''}</aside></div>`;
 }
@@ -305,10 +329,11 @@ async function journal(sequence) {
 }
 
 async function connection(sequence) {
-  const skill = await api('/api/skill');
+  const [skill,integration] = await Promise.all([api('/api/skill'),api('/api/skill/integrations')]);
   if (sequence !== renderSequence) return '';
   const body = skill.content.replace(/^---\r?\n[^]*?\r?\n---(?:\r?\n|$)/,'');
-  return `<div class="page skill-page"><div class="doc-toolbar"><span class="file-name" title="${esc(skill.path)}">${icon('file-text')} SKILL.md</span>${displayMode('skill-mode',S.skillRaw)}${button(icon('copy')+' 复制原文','copy',attr('text',skill.content),'small')}${button(icon('copy')+' 复制路径','copy',attr('text',skill.path),'text small')}</div><article class="skill-content">${S.skillRaw ? `<pre>${esc(skill.content)}</pre>` : markdown(body,skill.file,'__skill')}</article></div>`;
+  const status = `<section class="skill-integrations" aria-label="项目 Skill 接入检查"><h2>项目接入</h2><p class="muted small">检查 <code>${esc(integration.directory)}/SKILL.md</code> 的来源、完整性及 AGENTS.md 引用。</p>${integration.projects.length ? `<div class="skill-status-table"><table><thead><tr><th>项目</th><th>接入状态</th></tr></thead><tbody>${integration.projects.map(project=>`<tr data-skill-project="${esc(project.id)}"><td>${button(esc(project.name),'project',attr('id',project.id),'text small')}</td><td><span class="pill ${project.status==='connected' ? 'approved':'pending'}">${project.status==='connected' ? '已接入':project.status==='unverified' ? '待核验':'待接入'}</span>${project.problems.length ? `<div class="muted small">${project.problems.map(esc).join('；')}</div>`:''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">登记项目后显示检查结果。</p>'}</section>`;
+  return `<div class="page skill-page">${status}<div class="doc-toolbar"><span class="file-name" title="${esc(skill.path)}">${icon('file-text')} SKILL.md</span>${displayMode('skill-mode',S.skillRaw)}${button(icon('copy')+' 复制原文','copy',attr('text',skill.content),'small')}${button(icon('copy')+' 复制路径','copy',attr('text',skill.path),'text small')}</div><article class="skill-content">${S.skillRaw ? `<pre>${esc(skill.content)}</pre>` : markdown(body,skill.file,'__skill')}</article></div>`;
 }
 
 async function skillDetail(file) {
@@ -341,7 +366,7 @@ function showDialog(title, body, { subtitle = '', wide = false, drawer = false, 
     event.preventDefault(); const form = event.currentTarget; const submitButton = form.querySelector('[type="submit"]');
     const errorNode = form.querySelector('.form-error'); errorNode.textContent = ''; if (submitButton) submitButton.disabled = true;
     try { await submit(Object.fromEntries(new FormData(form)),form); }
-    catch(error) { errorNode.textContent = error.message; if (submitButton) submitButton.disabled = false; }
+    catch(error) { errorNode.textContent = error.name==='AbortError'?'':error.message; if (submitButton) submitButton.disabled = false; }
   };
   if(!dialog.open)dialog.showModal();
 }
@@ -350,11 +375,12 @@ const modules = ruleModules({api,showDialog,closeDialog,button,icon,esc,markdown
 const architecture = architectureBoard({api,showDialog,closeDialog,button,icon,esc,markdown,dropdown,toast,reload:load});
 const formActions = (primary, extra = '') => `<div class="modal-actions">${extra}${button('取消','close')}<button class="btn primary" type="submit">${primary}</button></div>`;
 
-function registerProject() {
+async function registerProject() {
   const demoPath = S.session.demo ? `${S.session.dataDir}/demo-projects/new-project` : '';
   const layout = S.session.layout;
-  const body = field('项目名称','name','',{placeholder:'例如：my-project'})+field('本地目录','root',demoPath,{required:true,placeholder:'/Users/you/Projects/my-project',help:'填写已存在目录的绝对路径。登记本身不修改项目文件。'})+`<div class="row">${button('检查目录','inspect-project','','small')}<span class="muted small" id="inspect-message">检查标准目录中的文件</span></div><div class="layout-summary"><span>项目入口 <code>${esc(layout.ruleFiles.join(' · '))}</code></span><span>约束目录 <code>${esc(layout.ruleRoots.join(' · '))}</code> · 先读 <code>index.md</code></span><span>维护日志 <code>${esc(layout.journalDir)}</code></span></div><p class="notice">按以上固定目录读取，不自动创建约束文件。</p>`+formActions('登记项目');
+  const body = field('项目名称','name','',{placeholder:'例如：my-project'})+field('本地目录','root',demoPath,{required:true,placeholder:'/Users/you/Projects/my-project',help:'填写已存在目录的绝对路径。登记本身不修改项目文件。'})+`<div class="row">${button('检查目录','inspect-project','','small')}<span class="muted small" id="inspect-message">检查标准目录中的文件</span></div><div class="layout-summary"><span>项目入口 <code>${esc(layout.ruleFiles.join(' · '))}</code></span><span>约束目录 <code>${esc(layout.ruleRoots.join(' · '))}</code> · 先读 <code>index.md</code></span><span>维护日志 <code>${esc(layout.journalDir)}</code></span></div><p class="notice">${S.session.fileMode?'选择项目目录完成登记；首次保存时浏览器会确认默认保存位置的访问。':'按以上固定目录读取，不自动创建约束文件。'}</p>`+formActions('登记项目');
   showDialog('登记项目',body,{subtitle:'把一个已有项目加入工作台。',submit:async values => {
+    if(S.session.fileMode)await window.AWB_FILES.workspace.ensureData();
     const project = await api('/api/projects',values);
     closeDialog(); toast('项目已登记，未修改项目文件'); S.message = null; route('rules',{projectId:project.id,file:'',proposal:''});
   }});
@@ -364,7 +390,7 @@ async function inspectProject() {
   const form = $('#dialog-form'); if (!form) return;
   const label = $('#inspect-message'); label.textContent = '正在检查…';
   try { const result = await api('/api/projects/inspect',{root:form.elements.root.value}); label.textContent = '可读取 · '+(result.discovered.join(' · ') || '尚未发现约束或维护文档'); form.elements.root.classList.remove('field-error'); form.querySelector('.form-error').textContent = ''; }
-  catch(error) { label.textContent = error.message; form.elements.root.classList.add('field-error'); }
+  catch(error) { if(error.name==='AbortError'){label.textContent='检查已取消';return;}label.textContent = error.message; form.elements.root.classList.add('field-error'); }
 }
 function globalSettings() {
   const current = S.data.global ? `${S.data.global.root}/${S.data.global.file}` : '';
@@ -377,7 +403,7 @@ async function settings() {
   if (!S.projectId) { registerProject(); return; }
   if (S.projectId === 'global') { globalSettings(); return; }
   const project = (await api(`/api/projects/${S.projectId}`)).project;
-  showDialog('目录约定',field('项目名称','name',project.name,{required:true})+`<div class="layout-summary"><span>项目入口 <code>${esc(project.ruleFiles.join(' · '))}</code></span><span>约束目录 <code>${esc(project.ruleRoots.join(' · '))}</code></span><span>维护日志 <code>${esc(project.journalDir)}</code></span></div>`+field('只读参考文档（逗号分隔）','referenceFiles',(project.referenceFiles ?? []).join(', '),{help:'只读打开契约和背景资料，不加入有效约束或自动上下文。'})+`<p class="notice">约束和维护日志使用以上固定目录；全局偏好独立配置。</p><div class="row between"><span class="muted small">${esc(project.root)}</span>${button('解除项目登记','remove-project',attr('id',project.id),'text small')}</div>`+formActions('保存设置'),{submit:async values => {
+  showDialog('目录约定',field('项目名称','name',project.name,{required:true})+`<div class="layout-summary"><span>项目入口 <code>${esc(project.ruleFiles.join(' · '))}</code></span><span>约束目录 <code>${esc(project.ruleRoots.join(' · '))}</code></span><span>维护日志 <code>${esc(project.journalDir)}</code></span></div>`+field('只读参考文档（逗号分隔）','referenceFiles',(project.referenceFiles ?? []).join(', '),{help:'只读打开契约和背景资料，不加入有效约束或自动上下文。'})+`<p class="notice">约束和维护日志使用以上固定目录。</p><div class="row between"><span class="muted small">${esc(project.root)}</span>${button('解除项目登记','remove-project',attr('id',project.id),'text small')}</div>`+formActions('保存设置'),{submit:async values => {
     await api(`/api/projects/${project.id}`,{...values,referenceFiles:splitPaths(values.referenceFiles)},'PATCH');
     closeDialog(); toast('项目设置已保存'); S.file = ''; await load();
   }});
@@ -419,6 +445,7 @@ async function rebase(id) {
 }
 
 async function documentDetail(projectId,file) {
+  if(file === '.agent-workbench/skills/agent-workbench/SKILL.md') return route('connect',{projectId});
   const catalog = await api(`/api/projects/${projectId}`); const doc = catalog.docs.find(item => item.file === file);
   if(doc?.role==='requirement')return route('acceptance',{projectId,acceptanceId:file,acceptancePanel:'',acceptanceEvidence:''});
   const result = await api(`/api/projects/${projectId}/document?file=${encodeURIComponent(file)}`);
@@ -484,6 +511,7 @@ async function action(target) {
     if(id==='acceptance-role')return route('acceptance',{acceptanceRole:value});
     if(id==='acceptance-device')return route('acceptance',{acceptanceDevice:value});
     if(id==='acceptance-status'){focusSelectAfterRender=id;return route('acceptance',{acceptanceStatus:value});}
+    if(id==='project-list'){const picker=target.closest('.project-list-picker');picker.inert=true;try{await window.AWB_FILES.workspace.selectList(value);await openProjectList();}finally{picker.inert=false;}return;}
     if (id === 'constraint-template') return modules.selectTemplate(value);
     if (id.startsWith('constraint-config-')) return modules.selectConfiguration(id.slice('constraint-config-'.length),value);
     if (id === 'constraint-directory') return modules.selectDirectory(value);
@@ -519,6 +547,21 @@ async function action(target) {
   if(name==='acceptance-decision')return route('journal',{maintenanceView:'list',maintenanceSelection:'note:'+target.dataset.file});
   if(name==='acceptance-panel'){if(!S.acceptancePanel)acceptanceReturnFocus={panel:target.dataset.panel,file:target.dataset.file??''};return route('acceptance',{acceptancePanel:target.dataset.panel,acceptanceEvidence:target.dataset.file??'',...(target.dataset.run?{acceptanceRun:target.dataset.run}:{})});}
   if (name === 'refresh') { S.message = null; return load(); }
+  if(name==='new-project-list'||name==='rename-project-list'){
+    const creating=name==='new-project-list',current=S.data.lists.find(list=>list.id===S.data.activeListId);
+    showDialog(creating?'新建项目列表':'重命名项目列表',field('列表名称','name',creating?'':current.name,{required:true})+formActions('保存'),{submit:async values=>{
+      await window.AWB_FILES.workspace.ensureData();
+      if(creating)await window.AWB_FILES.workspace.createList(values.name);else await window.AWB_FILES.workspace.renameList(current.id,values.name);
+      closeDialog();await openProjectList();
+    }});return;
+  }
+  if (name === 'file-refresh' || name === 'file-recover') {
+    const workspace=window.AWB_FILES.workspace;
+    if(name==='file-refresh')await window.AWB_FILES.reloadConfig();
+    if(name==='file-recover')await workspace.recover();
+    await load();toast(name==='file-recover'?'保存已恢复':'已读取最新文件');return;
+  }
+  if (name === 'open-project') {try{await window.AWB_FILES.workspace.openProject(target.dataset.id);}finally{await load();}return;}
   if (name === 'register') return registerProject();
   if (name === 'edit-constraints') return modules.open(sourceId());
   if (name === 'inspect-project') return inspectProject();
@@ -586,7 +629,7 @@ document.addEventListener('keydown',event=>{ if (event.key==='Escape' && !$('#di
 document.addEventListener('keydown',event=>{ if (event.key==='Escape' && !$('#dialog').open && S.view==='journal' && S.maintenanceSelection && !event.target.closest('.custom-select')) { event.preventDefault(); focusMaintenanceAfterRender=true; route('journal',{maintenanceSelection:''}); } });
 document.addEventListener('click',async event => {
   const target = event.target.closest('[data-action]');
-  if (target) { event.preventDefault(); if (target.disabled) return; try { await action(target); } catch(error) { toast(error.message,true); } return; }
+  if (target) { event.preventDefault(); if (target.disabled) return; try { await action(target); } catch(error) { if(error.name!=='AbortError')toast(error.message,true); } return; }
   const link = event.target.closest('.markdown a');
   if (!link) return;
   const href = link.getAttribute('href') ?? ''; if (/^https?:\/\//.test(href)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; return; }
@@ -601,7 +644,7 @@ document.addEventListener('click',async event => {
     if(link.closest('.maintenance-detail') && file===container.dataset.file && anchor) return scrollMaintenanceAnchor(decodeURIComponent(anchor));
     if(link.closest('.maintenance-detail') && anchor) maintenanceAnchor=decodeURIComponent(anchor);
     await documentDetail(container.dataset.project || S.projectId,file);
-  } catch(error) { maintenanceAnchor='';toast(error.message,true); }
+  } catch(error) { maintenanceAnchor='';if(error.name!=='AbortError')toast(error.message,true); }
 });
 document.addEventListener('pointerdown',event => { if (!event.target.closest('.custom-select')) closeDropdowns(); });
 document.addEventListener('keydown',event => {
@@ -618,7 +661,7 @@ document.addEventListener('keydown',event => {
   else if (open && event.key === 'Tab') closeDropdowns(true);
 });
 document.addEventListener('keydown',event => {
-  if (event.key === '/' && !S.maintenanceSelection && !event.target.closest('.custom-select') && !$('#dialog').open && !event.target.matches('input,textarea,select')) { event.preventDefault(); searchDialog(); }
+  if (event.key === '/' && S.view !== 'connect' && !S.maintenanceSelection && !event.target.closest('.custom-select') && !$('#dialog').open && !event.target.matches('input,textarea,select')) { event.preventDefault(); searchDialog(); }
 });
 $('#dialog').addEventListener('cancel',() => setTimeout(() => lastFocus?.focus?.(),0));
 document.addEventListener('submit',event=>{if(event.target.id!=='acceptance-search')return;event.preventDefault();route('acceptance',{acceptanceQuery:new FormData(event.target).get('query').trim()});});
@@ -628,3 +671,5 @@ window.addEventListener('resize',keepSelectedFileVisible);
 window.addEventListener('focus',() => { if(document.activeElement?.tagName==='IFRAME'||S.view==='acceptance'&&S.acceptanceTab==='report')return; if (S.session && !$('#dialog').open) load(); });
 try { S.session = await api('/api/session'); await load(); }
 catch(error) { $('#app').innerHTML = `<div class="page"><h1>无法连接工作台</h1><p>${esc(error.message)}</p><p>启动本机服务后刷新页面。</p></div>`; }
+
+if(window.AWB_FILES)window.AWB_FILES.notify=toast;

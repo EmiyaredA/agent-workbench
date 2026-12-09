@@ -29,7 +29,27 @@ try {
     if(i===1){fs.mkdirSync(path.join(root,'.agent-workbench/maintenance'),{recursive:true});fs.writeFileSync(path.join(root,'.agent-workbench/maintenance/2026-12.md'),'# Journal\n\n## 2026-12-06 · Preserved iteration\n\n- **结果**：Actual recorded work.\n');}
     store.register({root,name:i===0?'fpl-workspace':i===1?'visual-workshop':'example-project-'+i});
   }
-  await page.reload();await page.getByRole('heading',{name:'Agent Workbench',exact:true}).waitFor();
+  const project=store.registry.projects[0];
+  const skillTarget=path.join(project.root,'.agent-workbench/skills/agent-workbench');
+  fs.mkdirSync(path.dirname(skillTarget),{recursive:true});fs.symlinkSync(path.resolve('skills/agent-workbench'),skillTarget,'dir');
+  fs.writeFileSync(path.join(project.root,'AGENTS.md'),'# Entry\n\nRead [Agent Workbench Skill](.agent-workbench/skills/agent-workbench/SKILL.md).');
+  await page.reload();await page.locator('.skill-content h1').waitFor();
+  const assertSelected=async action=>assert.deepEqual(await page.locator('.sidebar .project-button.active').evaluateAll(nodes=>nodes.map(node=>node.dataset.action)),[action]);
+  assert.equal(await page.locator('[data-action=global]').count(),0);
+  await page.locator(`[data-skill-project="${project.id}"]`).getByText('已接入',{exact:true}).waitFor();
+  assert.equal(await page.locator('.skill-integrations').getByText('待接入',{exact:true}).count(),11);
+  await page.locator(`.projects [data-id="${project.id}"]`).click();await page.locator('.reader h1').waitFor();await assertSelected('project');
+  await page.locator('.reader').getByRole('link',{name:'Agent Workbench Skill',exact:true}).click();
+  await page.locator('.skill-content h1').waitFor();await assertSelected('connect');
+  assert.equal(await page.locator('.header h1').innerText(),'Skill 接入');
+  await page.reload();await page.locator('.skill-content h1').waitFor();await assertSelected('connect');
+  await page.locator(`.projects [data-id="${project.id}"]`).focus();await page.keyboard.press('Enter');
+  await page.locator('.reader h1').waitFor();await assertSelected('project');
+  await page.goBack();await page.locator('.skill-content h1').waitFor();await assertSelected('connect');
+  await page.goForward();await page.locator('.reader h1').waitFor();await assertSelected('project');
+  await page.locator('.sidebar [data-action=connect]').click();await page.locator('.skill-content h1').waitFor();
+  checks.push('project Skill status, AGENTS link and exclusive navigation work through keyboard, reload and history; global entry is absent');
+
   const sidebar=page.locator('.sidebar [data-action=connect]'),bounds=await sidebar.boundingBox();
   assert.ok(bounds.y>=0&&bounds.y+bounds.height<=900,'Skill remains visible below a long project list');
   await page.getByRole('heading',{name:'约束模板',exact:true}).waitFor();
@@ -38,6 +58,11 @@ try {
   await page.locator('.skill-page').getByRole('button',{name:'Markdown',exact:true}).click();
   assert.equal(await page.locator('.skill-content>pre').innerText(),original);
   await page.locator('.skill-page').getByRole('button',{name:'预览',exact:true}).click();
+  await page.locator('.skill-content').getByRole('link',{name:'约束目录说明',exact:true}).click();
+  await page.locator('#dialog[open]').waitFor();
+  await page.locator('#dialog').getByRole('heading',{name:'约束目录说明',exact:true}).waitFor();
+  assert.match(await page.locator('#dialog').innerText(),/rules\/|工作台怎么呈现/);
+  await page.locator('#dialog [data-action=close]').click();
   await page.locator('.skill-content').getByRole('link',{name:'维护记录输入模板',exact:true}).click();
   await page.locator('#dialog[open]').waitFor();assert.match(await page.locator('#dialog').innerText(),/<record>/);
   await page.locator('#dialog [data-action=close]').click();
@@ -48,8 +73,13 @@ try {
   checks.push('directory, templates, raw/preview, template links and old help bookmarks use the same Skill');
   await page.setViewportSize({width:390,height:844});
   await page.locator('.mobile-project .dropdown-trigger').click();
+  assert.equal(await page.locator('.mobile-project').getByRole('option',{name:'全局偏好',exact:true}).count(),0);
+  await page.locator('.mobile-project').getByRole('option',{name:'fpl-workspace',exact:true}).click();
+  await page.locator('.reader h1').getByText('Entry',{exact:true}).waitFor();await assertSelected('project');
+
+  await page.locator('.mobile-project .dropdown-trigger').click();
   await page.locator('.mobile-project').getByRole('option',{name:'Skill 接入',exact:true}).click();
-  await page.getByRole('heading',{name:'目录与关联',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'目录与关联',exact:true}).waitFor();await assertSelected('connect');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'page does not overflow on mobile');
   assert.equal(await page.locator('.mobile-project [data-value=__help]').count(),0);
   await page.screenshot({path:path.join(output,'skill-mobile.png'),animations:'disabled'});

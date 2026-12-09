@@ -130,7 +130,7 @@ export function maintenance(store,id) {
     const meta = journalMetadata(entry.content); const fields = journalFields(entry.content);
     const explicit = [...(Array.isArray(meta.decisionFiles) ? meta.decisionFiles : []),...(Array.isArray(meta.relatedFiles) ? meta.relatedFiles : [])].filter(file => typeof file === 'string');
     const links = [...new Set([...markdownLinks(entry.content,entry.file),...explicit,...(known.has(fields.topic) ? [fields.topic] : [])])];
-    return {...entry,...fields,title:entry.title.replace(/^\d{4}-\d{2}-\d{2}\s*[·—-]?\s*/,''),category:categories.includes(meta.category) ? meta.category : '',links};
+    return {...entry,...fields,title:entry.title.replace(/^\d{4}-\d{2}-\d{2}\s*[：:·—-]?\s*/,''),category:categories.includes(meta.category) ? meta.category : '',links};
   });
   const byFile = new Map(notes.map(note => [note.file,note]));
   const sources = [...docs.filter(doc => doc.role !== 'journal' && content.has(doc.file)).map(doc => ({...doc,links:[...new Set([...markdownLinks(content.get(doc.file),doc.file),...(byFile.get(doc.file)?.supersededBy ? [byFile.get(doc.file).supersededBy] : [])])]})),...entries];

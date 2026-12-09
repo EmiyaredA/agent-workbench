@@ -14,22 +14,23 @@ export function renderMaintenance(data,S,u) {
   const sorted = items => items.slice().sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '') || a.file.localeCompare(b.file));
   const view = ['list','pitfalls'].includes(S.maintenanceView)?S.maintenanceView:'list';
   const status = note => note.superseded ? 'superseded' : note.status;
-  // Two projections of the same filtered note collection. Monthly facts stay
-  // separately readable as sources, including projects with no decision notes.
+  // The timeline includes both decisions and the actual monthly modification records.
   const notes = sorted(data.notes.filter(match).filter(note => S.noteStatus === 'all' || status(note) === S.noteStatus));
   if (S.maintenanceSort === 'oldest') notes.reverse();
   if (S.maintenanceSort === 'references') notes.sort((a,b)=>b.inbound.length-a.inbound.length);
-  const months = [...new Set(data.notes.map(item => item.date?.slice(0,7)).filter(Boolean))].sort().reverse();
+  const entries=sorted(data.entries.filter(match).filter(()=>S.noteStatus==='all'||S.noteStatus==='recorded'));
+  if(S.maintenanceSort==='oldest')entries.reverse();
+  const months = [...new Set([...data.notes,...data.entries].map(item => item.date?.slice(0,7)).filter(Boolean))].sort().reverse();
   const pitfalls = notes.flatMap(note => {
     const rows = [];
     if (note.status === 'rejected') rows.push({note,kind:'rejected',title:note.title,reason:note.rejectionReason || note.sections.problem});
     for (const alternative of note.alternatives ?? (note.sections.alternatives ? [{title:note.sections.alternatives,reason:note.sections.alternatives}] : [])) rows.push({note,kind:'alternative',...alternative});
     return rows;
   });
-  const summary = `${notes.length} 条决策${view === 'pitfalls' ? ` · ${pitfalls.length} 条取舍` : ''}`;
+  const summary = `${notes.length} 条决策${view === 'pitfalls' ? ` · ${pitfalls.length} 条取舍` : ` · ${entries.length} 条维护记录`}`;
   const viewIcons = {baseline:'bank',timeline:'clock-counter-clockwise',pitfalls:'lightbulb',list:'clock-counter-clockwise'};
   const nav = u.viewSwitcher('维护记录视图','maintenance-view',Object.entries(viewNames).map(([key,label]) => [key,label,viewIcons[key]]),view,'maintenance-tabs');
-  const toolbar = `<div class="maintenance-nav">${nav}<span class="toolbar-count"></span></div><div class="maintenance-filters">${dropdown('month-filter','按月份筛选',[{value:'',label:'全部月份'},...months.map(value => ({value,label:value}))],S.month)}${dropdown('maintenance-category','按类别筛选',[{value:'',label:'全部类别'},...Object.entries(categories).map(([value,label]) => ({value,label}))],S.maintenanceCategory)+dropdown('maintenance-status','按状态筛选',[{value:'all',label:'全部状态'},...['implemented','proposed','rejected','archived','superseded'].map(value => ({value,label:{implemented:'已落地',proposed:'方案稿',rejected:'已否决',archived:'已归档',superseded:'已替代'}[value]}))],S.noteStatus)+dropdown('maintenance-sort','排序',[{value:'newest',label:'最新优先'},{value:'oldest',label:'最早优先'},{value:'references',label:'引用最多'}],S.maintenanceSort)}<span class="maintenance-summary" aria-live="polite">${esc(summary)}</span><form class="maintenance-search" id="maintenance-search"><label class="sr-only" for="maintenance-query">搜索维护记录</label><input id="maintenance-query" name="query" placeholder="搜索决策…" value="${esc(S.maintenanceQuery)}" maxlength="200"><button class="btn icon" type="submit" aria-label="搜索维护记录">${icon('magnifying-glass')}</button></form>${button('重置','maintenance-reset','','text small')}</div>`;
+  const toolbar = `<div class="maintenance-nav">${nav}<span class="toolbar-count"></span></div><div class="maintenance-filters">${dropdown('month-filter','按月份筛选',[{value:'',label:'全部月份'},...months.map(value => ({value,label:value}))],S.month)}${dropdown('maintenance-category','按类别筛选',[{value:'',label:'全部类别'},...Object.entries(categories).map(([value,label]) => ({value,label}))],S.maintenanceCategory)+dropdown('maintenance-status','按状态筛选',[{value:'all',label:'全部状态'},...['recorded','implemented','proposed','rejected','archived','superseded'].map(value => ({value,label:{recorded:'维护记录',implemented:'已落地',proposed:'方案稿',rejected:'已否决',archived:'已归档',superseded:'已替代'}[value]}))],S.noteStatus)+dropdown('maintenance-sort','排序',[{value:'newest',label:'最新优先'},{value:'oldest',label:'最早优先'},{value:'references',label:'引用最多'}],S.maintenanceSort)}<span class="maintenance-summary" aria-live="polite">${esc(summary)}</span><form class="maintenance-search" id="maintenance-search"><label class="sr-only" for="maintenance-query">搜索维护记录</label><input id="maintenance-query" name="query" placeholder="搜索维护记录…" value="${esc(S.maintenanceQuery)}" maxlength="200"><button class="btn icon" type="submit" aria-label="搜索维护记录">${icon('magnifying-glass')}</button></form>${button('重置','maintenance-reset','','text small')}</div>`;
   const card = note => {
     const slug=note.file.split('/').pop().replace(/\.mdx?$/i,'');
     return `<button class="decision-card ${S.maintenanceSelection === 'note:'+note.file ? 'selected':''}" data-action="maintenance-open" data-kind="note" data-key="${esc(note.file)}"><div class="row wrap pillar-meta">${category(note)}<span class="reference-weight">被引用 × ${note.inbound.length}</span>${noteBadge(note)}</div><h3>${esc(note.title)}</h3><p>${esc(note.summary || '打开查看原始决定。')}</p><div class="pillar-footer"><time>${esc(note.date || '日期未标注')}</time><span class="pillar-slug" title="${esc(note.file)}">#${esc(slug)}</span><span>${note.entryKeys.length} 次关联迭代</span></div></button>`;
@@ -47,20 +48,16 @@ export function renderMaintenance(data,S,u) {
     body = `<section class="decision-panel pitfalls-panel"><div class="section-heading"><h2>${icon('shield-warning')} 避坑与反思智库</h2><span>记录放弃的备选与否决理由，便于后续查阅</span></div><div class="pitfall-list">${pitfalls.map(dossier).join('')}</div>${!pitfalls.length ? empty('暂无匹配的取舍记录','试试备选名称、权衡理由或决策标题。') : ''}</section>`;
   }
   if (view === 'list') {
-    // Keep months contiguous even when notes are sorted by reference weight.
-    const monthGroups = new Map();
-    for (const note of notes) {
-      const month=note.date?.slice(0,7) || '日期未标注';
-      if (!monthGroups.has(month)) monthGroups.set(month,[]);
-      monthGroups.get(month).push(note);
-    }
-    const groups=[...monthGroups].sort(([a],[b])=>S.maintenanceSort==='oldest' ? a.localeCompare(b) : b.localeCompare(a));
-    body = `<section class="decision-panel evolution-panel"><div class="section-heading"><h2>${icon('timer')} 演进时间线</h2><span>同一批决策按笔记日期排列</span></div><div class="maintenance-timeline">`+groups.map(([month,items]) =>
-      `<h3 class="month-heading">${esc(month)} · ${items.length} 条</h3>`+items.map(note =>
-        `<article class="iteration-row"><div class="iteration-heading"><div class="row wrap"><time>${esc(note.date || '日期未标注')}</time>${category(note)}${noteBadge(note)}</div><h3>${open('note',note.file,esc(note.title),'text iteration-title')}</h3></div><p>${esc(note.summary || '查看原始记录了解背景。')}</p><div class="iteration-footer"><span class="card-meta">${note.entryKeys.length} 次关联迭代</span></div></article>`
-      ).join('')
-    ).join('')+'</div>';
-    if (!notes.length) body += empty('没有匹配的决策','调整月份、类别、状态或关键词后重新查找。');
+    const records=sorted([...notes.map(note=>({...note,kind:'note'})),...entries.map(entry=>({...entry,kind:'entry'}))]);
+    if(S.maintenanceSort==='oldest')records.reverse();
+    if(S.maintenanceSort==='references')records.sort((a,b)=>(b.inbound?.length??b.links.length)-(a.inbound?.length??a.links.length));
+    const monthGroups=new Map();for(const item of records){const month=item.date?.slice(0,7)||'日期未标注';if(!monthGroups.has(month))monthGroups.set(month,[]);monthGroups.get(month).push(item);}
+    const groups=[...monthGroups].sort(([a],[b])=>S.maintenanceSort==='oldest'?a.localeCompare(b):b.localeCompare(a));
+    body=`<section class="decision-panel evolution-panel"><div class="section-heading"><h2>${icon('timer')} 演进时间线</h2><span>维护事实与决策按原始日期排列</span></div><div class="maintenance-timeline">`+groups.map(([month,items])=>`<h3 class="month-heading">${esc(month)} · ${items.length} 条</h3>`+items.map(item=>{
+      const entry=item.kind==='entry',summary=item.summary||item.result||item.background||item.content?.replace(/<!--[^]*?-->/g,'').replace(/[#*`]/g,'').replace(/\s+/g,' ').slice(0,180)||'查看原始记录了解背景。';
+      return `<article class="iteration-row"><div class="iteration-heading"><div class="row wrap"><time>${esc(item.date||'日期未标注')}</time>${category(item)}${entry?'<span class="pill">维护记录</span>':noteBadge(item)}</div><h3>${open(item.kind,entry?item.key:item.file,esc(item.title),'text iteration-title')}</h3></div><p>${esc(summary)}</p><div class="iteration-footer"><span class="card-meta">${entry?esc(item.file):item.entryKeys.length+' 次关联迭代'}</span></div></article>`;
+    }).join('')).join('')+'</div>';
+    if(!records.length)body+=empty('没有匹配的维护记录','调整月份、类别、状态或关键词后重新查找。');
     body += '</section>';
   }
   let detail = '';

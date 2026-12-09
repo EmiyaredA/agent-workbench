@@ -11,6 +11,7 @@ import { seedDemo, demoDirectory } from './demo.mjs';
 import { projectLayout } from './layout.mjs';
 import { Architecture } from './architecture.mjs';
 import { composeDefault, detectTemplateContext } from './template-composer.mjs';
+import { skillIntegrations, skillResources } from './skill-integration.mjs';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(directory, '..');
@@ -58,8 +59,9 @@ export function createApp({ demo = false, dataDir = path.join(root,'.runtime',de
       res.writeHead(200,{'Content-Type':pathname.endsWith('.html')?'text/html; charset=utf-8':pathname.endsWith('.css')?'text/css':'text/javascript'});return res.end(fs.readFileSync(target));
     }
     if (req.method === 'GET' && pathname === '/api/session') return send(res, 200, { nonce, demo, dataDir: store.dataDir, root, version: '0.1.0', layout: projectLayout });
+    if (req.method === 'GET' && pathname === '/api/skill/integrations') return send(res,200,skillIntegrations(store,root));
     if (req.method === 'GET' && pathname === '/api/skill') {
-      const allowed = ['SKILL.md','references/acceptance.md','assets/acceptance/requirement.xml','assets/acceptance/run.xml','references/architecture.md','assets/architecture/version.xml','references/maintenance-records.md','assets/maintenance/record.xml','assets/constraints/change.xml','assets/constraints/propose.xml','references/decision-notes.md','references/note-operations.md','assets/notes/proposed.md','assets/notes/implemented.md','assets/notes/rejected.md'].map(file=>'skills/agent-workbench/'+file);
+      const allowed = skillResources.map(file=>'skills/agent-workbench/'+file);
       const file = url.searchParams.get('file') ?? allowed[0];
       if (!allowed.includes(file)) throw new Fault('Skill 资源未开放',404);
       return send(res, 200, { file, path: path.join(root,file), content: fs.readFileSync(path.join(root,file),'utf8') });

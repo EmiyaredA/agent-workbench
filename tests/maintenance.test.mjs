@@ -77,7 +77,7 @@ test('maintenance HTTP and CLI query the same read-only facts; writes retain non
   assert.equal((await fetch(base+`/api/projects/${f.project.id}/journal`,{method:'POST',body:'{}'})).status,403);
   const output=spawnSync(process.execPath,['skills/agent-workbench/scripts/workbench.mjs','maintenance','--project',f.project.id,'--data',f.data,'--query','文件方案'],{encoding:'utf8'});
   assert.equal(output.status,0,output.stderr);assert.equal(JSON.parse(output.stdout).notes[0].file,file);
-  assert.deepEqual(fs.readdirSync(f.data),['projects.json']);
+  assert.deepEqual(fs.readdirSync(f.data),['projects.js','projects.json']);
   const global=path.join(f.root,'global.md');fs.writeFileSync(global,'# Global');f.store.setGlobal(global);
   const session=await fetch(base+'/api/session').then(response=>response.json());
   assert.equal((await fetch(base+'/api/projects/global/maintenance')).status,400);

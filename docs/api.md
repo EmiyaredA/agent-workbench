@@ -18,6 +18,7 @@
 | `POST /api/changes` | 直接修改并记录已登记约束；必填 projectId、file、title、reason、source、content、baseHash、category、operationId；不经过提案批准 |
 | `POST /api/changes/:id/retry` | 重试原直接修改意图，核对内容与来源；已完成只返回原记录 |
 | `GET /api/projects/:id/document?file=…` | 读取已发现文档或登记入口，返回内容、存在状态和 hash |
+| `GET /api/skill/integrations` | 只读检查各登记项目固定位置的 Skill 来源、完整性与 AGENTS 引用；不安装或改写文件 |
 | `GET /api/projects/:id/context?query=…` | rules 为全局／项目正文，indexes 为模块根索引正文，modules 为文件索引；不返回候选 |
 | `GET /api/projects/:id/search?q=…&kind=…` | 当前项目检索；kind 为 all/document/proposal/journal，最多30条，带来源与截断提示 |
 | `GET /api/projects/:id/maintenance` | 仅项目：只读解析决策摘要、迭代和明确引用；返回 `notes`、`entries`、`warnings`，不写索引或变更状态 |
@@ -34,7 +35,7 @@
 
 项目 ID 来自登记结果或 CLI `projects`；全局来源的 ID 为 `global`。提案状态为 pending、applied、rejected、conflict、superseded；工程笔记的 implemented 等生命周期独立呈现。差异查询中的 `applicationPending` 表示批准写入曾中断：此时候选冻结，可重试补齐记录，不能编辑、拒绝或重提。
 
-全局偏好仅有全局约束与变更记录；maintenance 查询及 journal 的独立记录写入对 global 返回400。约束修改仍通过原有变更流程留档，既有全局历史文件不删除。
+全局来源已从侧栏与手机菜单移除，旧 API 和历史记录保留；maintenance 查询及 journal 的独立记录写入对 global 返回400。约束修改仍通过原有变更流程留档，既有全局历史文件不删除。
 
 `referenceFiles` 是可选的只读 Markdown 相对路径数组，最多50项，可在项目目录设置中维护。用于打开索引引用的既有契约和背景文档，不扫描其所在目录，不加入 `context` 的活动规则或模块，也不能作为 change／propose 的目标。它不能与约束来源重叠，仍受项目边界、符号链接和单文件大小限制。
 
@@ -121,3 +122,8 @@ Skill 资源白名单提供维护记录指引及 `assets/maintenance/record.xml`
 ### 完成条件检查
 
 acceptance 列表／详情返回 `completionChecks: [{id,title,reason,runId?,file?}]`。结构化 completed 记录存在阻断项时原 model/status 保留、effectiveStatus 为 active。CLI verify/write 同样返回检查清单；请求 completed 且存在阻断项时拒绝写入。新增 XML `verification/kind`（ui/api/documentation/maintenance）、report/screenshots 的不适用说明；closure 支持同步文档、规划与清理对象。同步文件／规划首次写入捕获 hash，文件后续变动会显示复核缺口。旧数据只读兼容，不自动填写确认、实测或交付事实。
+
+
+## CLI 项目列表
+
+`node src/cli.mjs lists` 返回命名列表及当前 `activeListId`，`lists --select <ID>` 切换当前列表。`projects` 与新项目登记针对当前列表；历史记录仍按项目 ID 共用。磁盘格式见[文件看板的项目列表](file-board.md#项目列表)。

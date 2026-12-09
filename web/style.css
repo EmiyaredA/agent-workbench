@@ -225,3 +225,11 @@ body.maintenance-drawer-open{overflow:hidden}.maintenance-layout.has-detail{grid
 
 .journal-sources summary{cursor:pointer;font-weight:600}.journal-source-list{display:grid;gap:4px}.journal-source-row{display:flex;align-items:baseline;gap:14px;text-align:left;justify-content:flex-start;background:transparent;border-color:transparent;padding:9px 0;min-width:0}.journal-source-row time{font-size:11px;color:var(--muted);flex-shrink:0}.journal-source-row span{white-space:normal;overflow-wrap:anywhere}
 @media(min-width:701px){.sidebar .projects{flex:1;max-height:none;min-height:0}.sidebar .brand,.sidebar .project-label,.sidebar .register,.sidebar .sidebar-bottom,.sidebar .local-note{flex-shrink:0}}
+
+.skill-integrations{max-width:960px;margin-bottom:32px}.skill-integrations h2{margin:0 0 12px}.skill-status-table{overflow-x:auto}.skill-status-table table{width:100%;border-collapse:collapse}.skill-status-table th,.skill-status-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}.skill-status-table td:first-child{width:40%}
+
+.file-controls{display:flex;gap:6px;align-items:center;margin:0 6px 10px}.file-controls .btn{color:var(--muted)}.mobile-file-controls{display:none}@media(max-width:700px){.mobile-file-controls{display:flex;position:fixed;right:12px;bottom:12px;z-index:25;padding:5px;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);box-shadow:0 3px 12px #302a2912}}
+
+.project-list-picker{display:flex;align-items:center;gap:3px;margin:0 6px 14px;min-width:0}.project-list-picker>.custom-select{flex:1;min-width:0}.project-list-picker .dropdown-trigger{width:100%;min-width:0}.project-list-picker .dropdown-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:700px){.project-list-picker{margin:12px 0 0;max-width:100%}}
+
+.reading-data-note{padding:6px 22px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}

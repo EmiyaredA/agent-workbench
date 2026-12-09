@@ -37,6 +37,14 @@ export function exclusive(directory, operation) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
     }
   }
-  try { fs.writeFileSync(fd, JSON.stringify({ pid: process.pid })); return operation(); }
+  try {
+    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid }));
+    const browserTransactions=path.join(directory,'browser-transactions');
+    if(info(browserTransactions))for(const name of fs.readdirSync(browserTransactions).filter(file=>file.endsWith('.json'))){
+      const transaction=JSON.parse(fs.readFileSync(path.join(browserTransactions,name),'utf8'));
+      if(!transaction.complete){const error=Error('文件看板有未完成保存，请先在看板恢复保存');error.status=423;throw error;}
+    }
+    return operation();
+  }
   finally { fs.closeSync(fd); fs.unlinkSync(lock); }
 }

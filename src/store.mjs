@@ -1,3 +1,4 @@
+import {asProjectLists,normalizeProjectConfig,mergeProjectConfig,selectProjectList,createProjectList,serializeProjectConfig,browserProjectConfig} from './project-config.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -31,15 +32,21 @@ export class Workbench {
     this.load(); this.recoveryWarnings = [];
   }
   load() {
-    const registry = readJSON(this.registryFile, { projects: [], global: null });
+    const raw = readJSON(this.registryFile, { projects: [], global: null });
+    const registry=raw.lists?{...normalizeProjectConfig(raw),global:raw.global}:raw;
     this.registry = { projects: registry.projects.map(({id,name,root,referenceFiles = [],createdAt,demo}) =>
-      ({id,name,root,referenceFiles,createdAt,...(demo ? {demo:true} : {})})), global:registry.global };
+      ({id,name,root,referenceFiles,createdAt,...(demo ? {demo:true} : {})})), global:registry.global,...(registry.lists?{lists:registry.lists,activeListId:registry.activeListId,version:1}:{}) };
   }
-  saveRegistry() { atomic(this.registryFile, JSON.stringify(this.registry, null, 2)); }
+  saveRegistry() { if(this.registry.lists){this.registry.lists=this.registry.lists.map(list=>list.id===this.registry.activeListId?{...list,projects:this.registry.projects}:list);normalizeProjectConfig(this.registry);}atomic(this.registryFile, this.registry.lists?serializeProjectConfig(this.registry):JSON.stringify(this.registry,null,2));atomic(path.join(this.dataDir,'projects.js'),browserProjectConfig(this.registry)); }
+  projectLists(){return asProjectLists(this.registry);}
+  importProjectConfig(config,name){this.registry={...mergeProjectConfig(this.registry,config,name),global:this.registry.global};this.saveRegistry();return this.projectLists();}
+  selectProjectList(id){this.registry={...selectProjectList(this.registry,id),global:this.registry.global};this.saveRegistry();return this.projectLists();}
+  createProjectList(name){this.registry={...createProjectList(this.registry,name),global:this.registry.global};this.saveRegistry();return this.projectLists();}
+  renameProjectList(id,name){const config=this.projectLists();const item=config.lists.find(list=>list.id===id);if(!item)throw new Fault('项目列表不存在',404);item.name=name;this.registry={...normalizeProjectConfig(config),global:this.registry.global};this.saveRegistry();return this.projectLists();}
   project(id) {
     if (!this.writing) this.load();
     if (id === 'global' && this.registry.global) return { ...this.registry.global, id, name: '全局偏好', scope: 'global', ruleRoots: [], ruleFiles: [this.registry.global.file] };
-    const item = this.registry.projects.find(p => p.id === id);
+    const item = this.registry.projects.find(p => p.id === id) ?? this.registry.lists?.flatMap(list=>list.projects).find(p=>p.id===id);
     if (!item) throw new Fault('项目尚未登记', 404);
     return { ...item, ruleFiles:projectLayout.ruleFiles, ruleRoots:projectLayout.ruleRoots, journalDir:projectLayout.journalDir };
   }
@@ -56,8 +63,9 @@ export class Workbench {
   register(input) {
     projectInput(input,['root','name','referenceFiles','demo']);
     const { root } = this.inspect(input);
-    const item = { id: randomUUID(), name: short(input.name, path.basename(root), 80) || path.basename(root), root,
-      referenceFiles:[], createdAt: now(), ...(input.demo ? { demo: true } : {}) };
+    const known=this.registry.lists?.flatMap(list=>list.projects).find(project=>project.root===root);
+    const item = { id: known?.id??randomUUID(), name: short(input.name, path.basename(root), 80) || path.basename(root), root,
+      referenceFiles:[], createdAt: known?.createdAt??now(), ...(input.demo ? { demo: true } : {}) };
     this.references(item,input.referenceFiles);
     this.registry.projects.push(item); this.saveRegistry(); return this.project(item.id);
   }
@@ -73,7 +81,7 @@ export class Workbench {
     projectInput(input,['name','referenceFiles']);
     const project = this.project(id);
     if (id === 'global') throw new Fault('请从全局来源设置修改');
-    const item = this.registry.projects.find(p => p.id === id);
+    const item = this.registry.projects.find(p => p.id === id) ?? this.registry.lists?.flatMap(list=>list.projects).find(p=>p.id===id);
     this.references(item,input.referenceFiles);
     item.name = short(input.name, project.name, 80) || project.name;
     this.saveRegistry(); return this.project(id);
@@ -520,7 +528,7 @@ export class Workbench {
 }
 
 // All public mutations share a cross-process lock. Read methods never acquire it.
-for (const name of ['register','configure','remove','setGlobal','propose','saveConstraintSet','saveTemplate','writeChange','revise','reject','rebase','record','apply','recover']) {
+for (const name of ['importProjectConfig','selectProjectList','createProjectList','renameProjectList','register','configure','remove','setGlobal','propose','saveConstraintSet','saveTemplate','writeChange','revise','reject','rebase','record','apply','recover']) {
   const operation = Workbench.prototype[name];
   Workbench.prototype[name] = function (...args) {
     if (this.writing) return operation.apply(this,args);

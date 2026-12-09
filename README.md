@@ -22,47 +22,35 @@
 
 ## 快速开始
 
-需要 **Node.js 24+** 和 npm。在仓库根目录运行：
+用 **Chrome／Edge 直接打开 `board.html`**，无需启动服务或占用端口。首次使用：
+
+1. 打开后自动读取 `.runtime/workbench/` 的项目列表与本地阅读数据；已配置项目直接显示正文和历史，不需要先关联目录。
+2. 保存位置默认就是当前看板所在仓库的 `.runtime/workbench/`，与 CLI 共用；底部“打开保存目录”图标直接跳转到该目录。
+3. 新增项目、编辑或审核写入时才按浏览器提示确认目录访问；有效权限自动恢复。只阅读已生成数据时不弹选择框。
+
+从源码生成看板需要 Node.js 24+：
 
 ```sh
-npm start
+npm ci --ignore-scripts
+npm run build:board
 ```
 
-无需手动安装依赖：源码首次启动会按锁文件自动准备运行依赖（需要联网，不执行安装脚本），之后可离线启动。
+之后双击 `board.html` 即可；`npm start` 也只会打开该文件。程序、样式、模板和依赖已内嵌，打开时不下载资源。个人项目正文不内嵌 HTML，生成的阅读数据单独保存在被 Git 忽略的 `.runtime/workbench/board-data/`，不进入分发包。
 
-打开 [本地工作台](http://127.0.0.1:4173)，登记一个已有项目目录即可开始。默认工作区为空，登记只保存映射，不创建或改写项目文件；非 Git 目录也可使用。
-
-想先体验完整功能：
+Skill／CLI 独立运行，同样无需服务。检测项目 Skill 接入：
 
 ```sh
-npm run demo -- --port 4174
+node skills/agent-workbench/scripts/workbench.mjs skills
 ```
 
-打开 [演示工作台](http://127.0.0.1:4174)。内置工作台、作品站、API 服务三个虚构项目，包含约束、待审／已写入／拒绝／冲突提案、维护日志与决策笔记。演示数据与正式工作区隔离。
-
-查看「agent-workbench → 项目演进 → 项目成员权限」可走完整示例：需求设计、首轮失败、修复复测、审核、遗留项规划，以及系统说明、决策和源码架构的相互跳转。每轮包含 12 条详细用例、7 张桌面／手机截图、独立 HTML 报告与附件；旧演示轮次继续保留。截图来自本地可交互原型，业务请求、数据库及审核资料为虚构展示数据，不代表真实业务已通过测试。既有演示升级前备份改写文件到演示数据目录内的 `demo-upgrade-backup-v1/`。
+页面标明本地阅读数据的生成时间，写入前重读已授权目录；浏览器无法解析符号链接或执行 Git，不将它们标成已核验。保存失败时点击“恢复保存”，处理未完成操作后再继续编辑。详细边界见[文件看板设计](docs/file-board.md)。
 
 <details>
-<summary>端口与数据目录</summary>
+<summary>离线分发与可选 HTTP 方式</summary>
 
-```sh
-npm start -- --port 4180 --data /absolute/path/to/workbench-data
-```
+`npm run build` 生成分发包，解压后直接打开其中 `board.html`；Node 仅用于 CLI。当前分发包由本地构建产生，尚未发布远端下载版本。
 
-也可使用 `AGENT_WORKBENCH_DATA`。默认正式数据位于 `.runtime/workbench/`，演示位于 `.runtime/demo-v4/`；映射、候选、回执和锁均不提交 Git。服务只监听 `127.0.0.1`。
-
-</details>
-
-<details>
-<summary>离线分发版：解压即用</summary>
-
-`npm run build` 会生成内置运行依赖的 `dist/agent-workbench-0.1.0.tgz`。将它复制到装有 Node.js 24+ 的电脑，解压后进入 `package/` 目录：
-
-```sh
-node start.mjs
-```
-
-无需 npm 安装或联网。演示使用 `node start.mjs --demo --port 4174`；CLI 和 Skill 一同包含在包中。此文件由本地构建生成，目前没有发布远端下载版本。
+HTTP 入口保留用于开发调试：`npm run serve`；隔离演示仍可用 `npm run demo -- --port 4174`。它们才会启动本机服务，数据与文件模式共用同一格式，默认正式数据为 `.runtime/workbench/`。不要在文件看板恢复未完成保存前运行其他写入。
 
 </details>
 
@@ -88,7 +76,7 @@ node start.mjs
 
 ![整套项目约束编辑：左侧文件目录，中间编辑正文，右侧预览当前文件](docs/images/constraint-set-editor.png)
 
-项目入口与模块遵循真实文件树，按需展开。正文支持 **预览 / Markdown** 切换；文件路径、相关变更和维护背景集中在右侧栏，全局偏好有独立入口。
+项目入口与模块遵循真实文件树，按需展开。正文支持 **预览 / Markdown** 切换；文件路径、相关变更和维护背景集中在右侧栏。
 
 ![约束阅读：项目文件树、模块索引、文档显示方式与右侧信息栏](docs/images/rules.jpg)
 
@@ -109,7 +97,7 @@ node start.mjs
 
 ### 03 · 看见决定，也看见放弃的路
 
-项目演进的**维护记录**提供演进时间线、避坑智库，共用月份、类别、状态、关键词与排序。**系统现状**单独读取正式系统文档，历史维护日志可从“原始维护日志”或决定详情的关联来源阅读。下图保留旧版本视觉记录，当前入口以项目演进为准。
+项目演进的**维护记录**提供演进时间线、避坑智库，共用月份、类别、状态、关键词与排序。**系统现状**单独读取正式系统文档，月度修改事实与决定一起出现在演进时间线，也可从“原始维护日志”阅读完整月份。下图保留旧版本视觉记录，当前入口以项目演进为准。
 
 <table>
   <tr>
@@ -137,14 +125,17 @@ node start.mjs
 
 使用仓库内 [Agent Workbench Skill](skills/agent-workbench/SKILL.md)，无需先全局安装：
 
+本机项目在 `.agent-workbench/skills/agent-workbench/` 链接完整 Skill 目录，并在根 `AGENTS.md` 中引用 `SKILL.md`。工作台“Skill 接入”逐项目检查指定路径是否指向当前工作台 Skill、文件是否完整以及入口是否引用；链接随工作台目录移动而调整。
+
 ```sh
+node skills/agent-workbench/scripts/workbench.mjs lists
 node skills/agent-workbench/scripts/workbench.mjs projects
 node skills/agent-workbench/scripts/workbench.mjs context --project /absolute/path/to/project
 node skills/agent-workbench/scripts/workbench.mjs read --project PROJECT_ID --file .agent-workbench/rules/frontend.md
 node skills/agent-workbench/scripts/workbench.mjs journal --project PROJECT_ID --query 关键词
 ```
 
-`context` 提供全局／项目入口、模块根索引与模块文件列表；正文按任务需要再 `read`。CLI 还支持直接修改留档、维护记录、提案及决策校验／归档，没有提案批准命令。[维护记录流程](skills/agent-workbench/references/maintenance-records.md)与[记录输入模板](skills/agent-workbench/assets/maintenance/record.xml)属于 Skill；实际日志仍保存在项目中。复制安装 Skill 时，用 `AGENT_WORKBENCH_ROOT` 指向本仓库。
+`context` 提供项目入口、模块根索引与模块文件列表；正文按任务需要再 `read`。CLI 还支持直接修改留档、维护记录、提案及决策校验／归档，没有提案批准命令。[维护记录流程](skills/agent-workbench/references/maintenance-records.md)与[记录输入模板](skills/agent-workbench/assets/maintenance/record.xml)属于 Skill；实际日志仍保存在项目中。复制安装 Skill 时，用 `AGENT_WORKBENCH_ROOT` 指向本仓库。
 
 <details>
 <summary>查看 Skill 接入页面</summary>
@@ -159,7 +150,7 @@ node skills/agent-workbench/scripts/workbench.mjs journal --project PROJECT_ID -
 
 **生成新版本** 创建可复制的 Agent 任务，由现有 Agent / Skill 阅读源码生成 XML，再校验并导入候选。看板没有内置模型调用。用户可对比版本、采用候选、保留历史及导出 SVG／离线 HTML；采用自动追加维护记录。已引用源码变化会提示，历史片段仍显示版本快照。格式与引用检查不等于运行验证。
 
-正式数据保存在项目 `.agent-workbench/architecture/`，不进入 RULES 或默认 Agent 上下文。首次打开空项目不创建文件；全局偏好没有架构页。详见 Skill 的[架构版本](skills/agent-workbench/references/architecture.md)。
+正式数据保存在项目 `.agent-workbench/architecture/`，不进入 RULES 或默认 Agent 上下文。首次打开空项目不创建文件。详见 Skill 的[架构版本](skills/agent-workbench/references/architecture.md)。
 
 ## 文件就是交接入口
 
@@ -177,11 +168,11 @@ node skills/agent-workbench/scripts/workbench.mjs journal --project PROJECT_ID -
     └── architecture/            # 架构版本与源码快照
 ```
 
-工作台管理资料统一放在 `.agent-workbench/`，根 `AGENTS.md` 保留 Agent 发现入口；目录按需产生，登记和查询不自动创建。旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 原位兼容读取，已有项目不会自动搬迁。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。目录与关联方式见 [Skill](skills/agent-workbench/SKILL.md#目录与关联)。
+工作台管理资料统一放在 `.agent-workbench/`，根 `AGENTS.md` 保留 Agent 发现入口；目录按需产生，登记和查询不自动创建。既有契约、README 或背景资料可通过 `referenceFiles` 逐文件登记为只读参考；它们不加入有效约束或自动上下文。目录与关联方式见 [Skill](skills/agent-workbench/SKILL.md#目录与关联)。
 
 ## 开发与验证
 
-v0.1 使用 **mini-trellis-core 0.4.2 + 本机 Node 进程 + 原生浏览器页面**，无需数据库或专属模型服务。
+文件看板复用现有 Workbench 校验与写入逻辑，通过浏览器目录授权落盘；CLI 使用 Node.js，HTTP 是可选适配。无需数据库或专属模型服务。
 
 ```sh
 npm ci --ignore-scripts
@@ -190,13 +181,15 @@ npm test
 npm run build
 npm run test:package
 npm run test:ui
+npm run test:files
 ```
 
-开发时先安装完整依赖（包含 Playwright）；日常启动自动准备的仅为运行依赖。浏览器验收使用临时目录与独立浏览器配置。`build` 输出内置依赖、源码、静态页面、Skill 和许可的 `dist/` 及可解压分发包，没有前端编译链。`test:package` 在独立临时目录解压分发包，禁用 npm 入口后验证离线启动和资源读取。
+开发时先安装完整依赖（包含 Playwright）；HTTP 入口首次启动自动准备的仅为运行依赖。浏览器验收使用临时目录与独立浏览器配置。`build` 输出单文件看板，以及内置依赖、源码、Skill 和许可的 `dist/` 分发包；浏览器构建使用 esbuild。`test:package` 在独立临时目录解压分发包，禁用 npm 入口后验证离线启动和资源读取。
 
 | 文档 | 内容 |
 | --- | --- |
 | [Agent Workbench Skill](skills/agent-workbench/SKILL.md) | 目录、约束模板、读取与留档流程 |
+| [约束目录说明](skills/agent-workbench/references/constraint-directory.md) | 入口、规则索引、正文示例与页面对应关系 |
 | [界面图集](docs/images/README.md) | 8 张实际截图、功能入口与重新截图方法 |
 | [HTTP 接口](docs/api.md) | 请求字段、版本核对与重试约定 |
 | [整体设计](docs/design.md) / [源码审查](docs/research/source-review.md) | 当前边界、设计来由与上游复用依据 |
@@ -228,7 +221,7 @@ npm run test:ui
 
 ## 项目演进
 
-项目顶部的「项目演进」包含需求与交付、系统现状、维护记录。需求详情分需求设计、实测报告、审核与交付；与决定、系统文档和架构图关联阅读。旧验收与维护链接继续可用。需求和多轮结果共存于 `.agent-workbench/requirements/进行中/` 或 `.agent-workbench/requirements/已完成/` 的 Markdown。Agent 使用 `acceptance` CLI 与 XML 输入维护，原文其他区段保留。旧需求可以阅读，尚无结构结果时显示未记录。详细用法见 [验收流程](skills/agent-workbench/references/acceptance.md)。
+项目顶部的「项目演进」包含需求与交付、系统现状、维护记录。需求详情分需求设计、实测报告、审核与交付；与决定、系统文档和架构图关联阅读。旧验收与维护链接继续可用。需求和多轮结果共存于 `.agent-workbench/requirements/进行中/` 或 `.agent-workbench/requirements/已完成/` 的 Markdown。Agent 使用 `acceptance` CLI 与 XML 输入维护，原文其他区段保留。迁入的旧需求直接展示原文和历史报告索引，不补造逐轮结果或完成状态；没有独立需求的项目可转到维护记录和系统现状。详细用法见 [验收流程](skills/agent-workbench/references/acceptance.md)。
 
 逐轮 HTML 报告支持隔离的本地脚本交互，连同相对图片、样式和附件保存到项目 `.agent-workbench/evidence/<需求ID>/<轮次ID>-<摘要>/`。每轮独立，原文件后续修改不改变留存内容；缺失或损坏会显示提示。可在实测报告页下载完整 `.tar.gz` 证据包，解压后离线打开原 HTML。旧轮次没有快照时不补造历史证据。
 

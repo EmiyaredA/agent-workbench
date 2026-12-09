@@ -33,3 +33,11 @@ go-zero-starter-main.zip (SHA-256 a60ceded39d481ce92856cabd97ff0af8c2a1894058aa2
 No upstream application code or executable setup scripts are vendored.
 Conditional adaptations and document-level provenance are recorded in
  docs/research/template-adaptation.md and docs/research/scaffold-rule-map.xml.
+
+The file-board build uses esbuild 0.28.2 (MIT), memfs 4.80.1 (Apache-2.0),
+path-browserify 1.0.1 (MIT), buffer 6.0.3 (MIT), @noble/hashes 2.4.0 (MIT),
+events 3.3.0 (MIT) and stream-browserify 3.0.0 (MIT), including their
+transitive browser dependencies. These are development/build dependencies;
+the generated board embeds its dependencies and their available license files.
+The File System Access design follows the inspected local write-notes checkout;
+its HTML and builder code have not been copied.

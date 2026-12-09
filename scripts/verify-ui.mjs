@@ -35,7 +35,17 @@ const fill = (name,value) => dialog().locator(`[name="${name}"]`).fill(value);
 const submit = () => dialog().locator('button[type=submit]').click();
 const close = async () => { await dialog().locator('[data-action=close]').first().click(); await dialog().waitFor({state:'hidden'}); };
 const closeChange = async () => { if (await page.locator('.change-detail').count()) { await page.locator('.change-detail [data-action=change-close]').click(); await page.locator('.change-detail').waitFor({state:'hidden'}); } };
-const openTab = async view => { await closeChange(); if(view==='journal'){await page.locator('.tabs [data-view=acceptance]').click();await page.locator('.evolution-nav [data-view=journal]').first().click();}else await page.locator(`.tabs [data-view=${view}]`).click(); await page.waitForTimeout(150); };
+const openTab = async view => {
+  await closeChange();
+  if(await page.locator('.skill-page').count()){
+    const source=new URLSearchParams(new URL(page.url()).hash.slice(1)).get('project');
+    if(source==='global') await page.goto(base+'/#project=global&view=rules&proposalFilter=all&changeQuery=&proposal=&file=');
+    else await page.locator(`.projects [data-id="${source}"]`).click();
+  }
+  if(view==='journal'){await page.locator('.tabs [data-view=acceptance]').click();await page.locator('.evolution-nav [data-view=journal]').first().click();}
+  else await page.locator(`.tabs [data-view=${view}]`).click();
+  await page.waitForTimeout(150);
+};
 const waitFormClosed = async () => dialog().waitFor({state:'hidden',timeout:15000});
 const noAuthoring = async () => assert.equal(await page.locator('[data-action=new-change],[data-action=new-proposal],[data-action=edit-proposal],[data-action=add-journal]').count(),0);
 
@@ -69,10 +79,10 @@ try {
   assert.equal(await page.getByRole('heading',{name:'项目总览',exact:true}).count(),0);
 
 
-  await page.locator('[data-action=global]').click(); await fill('file',globalFile); await submit(); await waitFormClosed();
+  assert.equal(await page.locator('[data-action=global]').count(),0);store.setGlobal(globalFile);
   await page.locator('.header [data-action=settings]').click(); await capture('02-configure-sources');
   assert.equal(await dialog().locator('[name=ruleFiles],[name=ruleRoots],[name=journalDir]').count(),0); await fill('referenceFiles','docs/api.md'); await submit(); await waitFormClosed();
-  assert.equal(store.project(projectId).journalDir,'.agent-workbench/maintenance'); check('configure global source and references with fixed project directories');
+  assert.equal(store.project(projectId).journalDir,'.agent-workbench/maintenance'); check('global entry is absent; configure references with fixed project directories');
 
   assert.deepEqual(store.project(projectId).referenceFiles,['docs/api.md']);
   assert.equal(await page.locator('.file-button[data-file="docs/api.md"]').count(),0);
@@ -84,7 +94,7 @@ try {
 
 
   assert.equal(await page.locator('[data-action=scope][data-scope=global]').count(),0);
-  await page.locator('[data-action=global]').click(); await visible(page.locator('.reader').getByText('使用中文简洁沟通。'));
+  await page.goto(base+'/#project=global&view=rules&proposalFilter=all&changeQuery=&proposal=&file='); await visible(page.locator('.reader').getByText('使用中文简洁沟通。'));
   assert.equal(await page.locator('.header h1').textContent(),'全局偏好');
   assert.equal(await page.locator('.projects .project-button.active').count(),0);
   assert.equal(await page.locator('[data-action=scope]').count(),0);
@@ -114,7 +124,7 @@ try {
   await capture('03-read-module-rules'); await page.locator('[data-action=read-mode][data-mode=raw]').click();
   await visible(page.locator('.reader pre')); assert.ok((await page.locator('.reader pre').textContent()).includes('# 前端约束'));
   await page.locator('[data-action=read-mode][data-mode=read]').click(); await visible(page.locator('.reader h1'));
-  check('directory tree folding, persistence, keyboard, independent global entry and raw/read modes');
+  check('directory tree folding, persistence, keyboard, legacy global route and raw/read modes');
   await page.locator('.file-button[data-file="AGENTS.md"]').click(); await visible(page.locator('.reader h1'));
   await page.evaluate(id => { location.hash = new URLSearchParams({project:id,view:'rules',scope:'global'}).toString(); },projectId);
   await visible(page.locator('.reader h1').getByText('项目约束',{exact:true})); assert.equal(await page.locator('[data-action=scope]').count(),0); await visible(page.locator('.file-button[data-file=".agent-workbench/rules/frontend.md"]'));
@@ -195,7 +205,7 @@ try {
   check('Skill maintenance guide opens its XML template and copies exact input without writing project files');
 
   await openTab('proposals'); await page.locator('[data-action=proposal-filter][data-filter=pending]').click(); await visible(page.getByRole('heading',{name:'暂无待审提案',exact:true})); await noAuthoring(); await capture('16-empty-proposals'); check('empty queue has no authoring shortcuts');
-  await page.locator('[data-action=global]').click(); await visible(page.locator('.reader h1'));
+  await page.goto(base+'/#project=global&view=rules&proposalFilter=all&changeQuery=&proposal=&file='); await visible(page.locator('.reader h1'));
   const beforeGlobal=fs.readFileSync(globalFile,'utf8');
   await noAuthoring();
   const globalChange=store.writeChange({projectId:'global',file:path.basename(globalFile),title:'补充全局迭代留档习惯',reason:'每次修改保留来由，后续可追溯',source:'Agent fixture',category:'process',content:beforeGlobal+'\n- 重要修改记录实际结果。\n',baseHash:store.document('global',path.basename(globalFile)).hash,operationId:'board-global-fixture'});

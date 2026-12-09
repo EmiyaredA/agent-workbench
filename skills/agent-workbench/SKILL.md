@@ -5,27 +5,30 @@ description: 使用本机工作台读取项目约束、更新约束并留档、�
 
 # Agent Workbench
 
-通过 CLI 维护已登记项目，在看板阅读和审核；遵循全局／项目 AGENTS.md。
+通过 CLI 维护已登记项目，在看板阅读和审核；遵循项目 AGENTS.md。
 
 ## 接入
 
-需要 Node.js 24+。项目先在看板登记，CLI 的 `--data` 与看板一致，默认 `.runtime/workbench/`。复制安装 Skill 时设置 `AGENT_WORKBENCH_ROOT` 指向工作台仓库。
+看板用 Chrome／Edge 直接打开 `board.html`，自动加载已配置项目的列表、正文与历史；默认保存目录为当前仓库 `.runtime/workbench/`，底部可跳转。写入时才确认目录访问，无需服务；CLI 写入会更新阅读数据，手工改文档后用 `npm run sync:config` 刷新。CLI 需要 Node.js 24+；数据目录与看板一致，默认 `.runtime/workbench/`。复制安装 Skill 时设置 `AGENT_WORKBENCH_ROOT` 指向工作台仓库。
+
+本机项目统一通过 `.agent-workbench/skills/agent-workbench/` 链接本仓库的完整 Skill 目录，根 `AGENTS.md` 引用其中的 `SKILL.md`。`skills` 命令核验路径、来源与入口引用；文件看板不将无法解析的符号链接来源报告为已接入。移动工作台仓库后需更新链接。
 
 ```sh
 node <skill目录>/scripts/workbench.mjs projects
+node <skill目录>/scripts/workbench.mjs skills
 node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> [参数]
 ```
 
-全局约束用 `--project global`；维护、验收与架构仅用于项目。
-
 ## 目录与关联
 
-读取顺序：`全局偏好 → AGENTS.md → rules/index.md → 任务相关规则`。根 `AGENTS.md` 做入口，以下路径均位于 `.agent-workbench/`，不规定项目其他目录。
+读取顺序：`AGENTS.md → rules/index.md → 任务相关规则`。根 `AGENTS.md` 做入口，以下路径均位于 `.agent-workbench/`，不规定项目其他目录。
+
+目录示例、文件写法与页面对应关系见[约束目录说明](references/constraint-directory.md)。
 
 | 路径 | 内容与看板入口 |
 | --- | --- |
 | `rules/` | 有效约束 → 约束 |
-| `maintenance/YYYY-MM.md` | 修改事实 → 维护记录中的原始维护日志 |
+| `maintenance/YYYY-MM.md` | 修改事实 → 演进时间线与原始维护日志 |
 | `notes/` | 工程取舍 → 维护时间线、避坑智库 |
 | `requirements/{进行中,已完成}/` | 需求与逐轮实测 → 需求与交付 |
 | `system/` | 当前实现说明 → 系统现状 |
@@ -41,7 +44,6 @@ node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> 
 | `journal --query <关键词>` | 修改记录 |
 | `maintenance --query <关键词>` | 工程决定及关联迭代 |
 
-旧 `docs/maintenance/`、`docs/需求/`、`.agents/notes/` 及指定旧系统文档原位兼容；新日志写入标准目录。登记不搬迁文件，也不自动导入聊天或生成需求。
 
 ## 约束模板
 
@@ -50,16 +52,6 @@ node <skill目录>/scripts/workbench.mjs <命令> --project <项目ID或目录> 
 - CLI 先 `read`，填写[直接修改模板](assets/constraints/change.xml)或[提案模板](assets/constraints/propose.xml)。`content` 为完整新正文，用 CDATA 保留 Markdown；`baseHash` 使用读取值，新文件留空。
 - 按授权与项目要求执行 `change --input <XML>` 或 `propose --input <XML>`；提案由用户在看板审核具体差异。不得先覆盖文件再补记录。
 - 原文变化时重读；同一请求重试保留原输入和 `operationId`，新修改用新标识。新增、移动或删减规则时同步修复引用。
-
-```md
-<!-- 根 AGENTS.md -->
-按任务读取[约束索引](.agent-workbench/rules/index.md)。
-
-<!-- rules/index.md -->
-| 何时读取 | 文档 |
-| --- | --- |
-| 修改页面与交互 | [前端约束](frontend.md) |
-```
 
 ## 留档与关联
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {syncBoardData} from './board-data.mjs';
 import { archiveRequirement } from './requirement-archive.mjs';
 import fs from 'node:fs';
 import { Acceptance } from './acceptance.mjs';
@@ -9,12 +10,13 @@ import { verifyNotes, planArchive, applyArchive } from './notes.mjs';
 import { readWriteInput } from './cli-input.mjs';
 import { Architecture } from './architecture.mjs';
 import { legacyArchitecture } from './architecture-legacy.mjs';
+import { skillIntegrations } from './skill-integration.mjs';
 
 const args = process.argv.slice(2); const command = args[0];
 const option = (name, fallback) => { const i = args.indexOf(name); return i < 0 ? fallback : args[i + 1]; };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 try {
-  if (!['projects', 'context', 'read', 'journal', 'maintenance', 'propose', 'change', 'record', 'notes','architecture','acceptance'].includes(command)) throw Error('可用命令：projects/context/read/journal/maintenance/propose/change/record/notes/architecture。没有提案批准命令。');
+  if (!['projects', 'lists', 'skills', 'context', 'read', 'journal', 'maintenance', 'propose', 'change', 'record', 'notes','architecture','acceptance'].includes(command)) throw Error('可用命令：projects/lists/skills/context/read/journal/maintenance/propose/change/record/notes/architecture。没有提案批准命令。');
   const store = new Workbench(option('--data', process.env.AGENT_WORKBENCH_DATA ?? path.join(root, '.runtime/workbench')));
   const projectArg = option('--project');
   const requested = path.resolve(projectArg ?? '.');
@@ -29,7 +31,9 @@ try {
   }
   const project = projectArg === 'global' ? 'global' : chosen?.id;
   let result;
+  if(command==='lists'){const selected=option('--select');result=selected?store.selectProjectList(selected):store.projectLists();}
   if (command === 'projects') result = store.registry.projects;
+  if (command === 'skills') result = skillIntegrations(store,root);
   if (command === 'context') result = store.context(project, option('--query', ''));
   if (command === 'read') result = store.document(project, option('--file'));
   if (command === 'maintenance') { result = store.maintenance(project); const query = option('--query','').toLowerCase(); if (query) { result.notes = result.notes.filter(note => JSON.stringify(note).toLowerCase().includes(query)); result.entries = result.entries.filter(entry => JSON.stringify(entry).toLowerCase().includes(query)); } }
@@ -64,5 +68,6 @@ try {
     else if (action==='legacy') result=await service.import(project,legacyArchitecture(service,project,option('--file')));
     else throw Error('architecture --action 支持 list/read/status/request/verify/import/legacy；采用版本请在看板核对。');
   }
+  if(['change','record','propose'].includes(command)||command==='notes'&&option('--action')==='archive'||command==='acceptance'&&option('--input')||command==='architecture'&&option('--action')==='import'){const snapshots=syncBoardData(store.dataDir);for(const item of snapshots.filter(item=>item.error))console.error('阅读数据未更新：'+item.error);}
   console.log(JSON.stringify(result, null, 2));
 } catch (error) { console.error(JSON.stringify({ error: error.message })); process.exitCode = 1; }
